@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laderechner</title>
+<link rel="stylesheet" href="../shared.css">
+<style>
+  .stack > * + * { margin-top: 18px; }
+  h2 { font-weight: 800; font-size: 1.45rem; line-height: 1.1; margin: 0 0 14px; color: var(--indigo); }
+  [data-theme="dark"] h2 { color: #fff; }
+  h3 { font-weight: 800; font-size: 1.15rem; margin: 22px 0 6px; color: var(--indigo); }
+  [data-theme="dark"] h3 { color: var(--sky); }
+  h3:first-child { margin-top: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .note { color: var(--muted); font-size: .85rem; margin: 14px 0 0; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: .95rem; }
+  th { font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tfoot td { font-weight: 800; border-top: 2px solid var(--border); border-bottom: 0; }
+  td input { width: 92px; text-align: right; padding: 8px 10px; }
+  tr.best td { background: var(--s2); }
+  tr.best td:first-child { border-radius: 8px 0 0 8px; }
+  tr.best td:last-child { border-radius: 0 8px 8px 0; }
+  .tag { display: inline-block; background: var(--magenta); color: #fff; border-radius: 999px; padding: 1px 10px; font-size: .72rem; font-weight: 600; letter-spacing: .04em; margin-left: 6px; white-space: nowrap; }
+  .status { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--s2); font-weight: 600; color: var(--ok); }
+  .status.bad { color: var(--magenta); }
+  .result { background: var(--indigo); color: #fff; border-color: transparent; transition: opacity .2s; }
+  .result h2 { color: #fff; }
+  .result.dim { opacity: .45; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 22px; }
+  .kpi small { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sky); }
+  .kpi b { font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  .kpi.main { grid-column: 1 / -1; }
+  .kpi.main b { font-size: clamp(2.6rem, 1.8rem + 4vw, 4rem); line-height: 1; }
+  .kpi.main b::after { content: "/"; color: var(--magenta); margin-left: 4px; }
+  .reco { margin: 0 0 10px; }
+  .reco b { color: var(--indigo); }
+  [data-theme="dark"] .reco b { color: var(--sky); }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+    table { min-width: 0; }
+    thead { display: none; }
+    table, tbody, tfoot, tr, td { display: block; }
+    tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: 0; }
+    td, tfoot td { border: 0; padding: 0; text-align: left; }
+    td.num { text-align: left; }
+    td.empty { display: none; }
+    td:first-child { grid-column: 1 / -1; font-weight: 800; }
+    td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    td input { width: 100%; text-align: left; }
+    tr.best { background: var(--s2); border-radius: 10px; padding: 12px 10px; border-bottom: 0; }
+    tr.best td, tr.best td:first-child, tr.best td:last-child { background: transparent; border-radius: 0; }
+    tfoot tr { border-top: 2px solid var(--border); border-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Laderechner<em>/</em></h1>
+  <p class="lead">Was kostet das Laden übers Jahr? Gib dein Fahrprofil und deinen Ladeanteil pro Anbieter ein – der Rechner wählt den günstigsten Tarif und sagt dir, welches Abo sich lohnt.</p>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Fahrprofil</h2>
+      <div class="grid2">
+        <div><label for="km">Fahrleistung (km pro Jahr)</label><input id="km" type="number" min="0" step="100" value="15000"></div>
+        <div><label for="verbrauch">Verbrauch (kWh pro 100 km)</label><input id="verbrauch" type="number" min="0" step="0.1" value="18"></div>
+      </div>
+      <p class="note" id="kwhInfo"></p>
+    </section>
+
+    <section class="card">
+      <h2>Wo lädst du? <span style="color:var(--muted);font-weight:600;font-size:1rem">Summe = 100 %</span></h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Anbieter</th><th class="num">Anteil in %</th><th class="num">kWh/Jahr</th><th>Bester Tarif</th><th class="num">Kosten/Jahr</th></tr></thead>
+          <tbody id="rows"></tbody>
+          <tfoot><tr><td>Gesamt</td><td class="num" id="sumPct" data-label="Anteil"></td><td class="num" id="sumKwh" data-label="kWh/Jahr"></td><td class="empty"></td><td class="num" id="sumCost" data-label="Kosten/Jahr"></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="status" id="sumBox"><span id="sumMsg"></span><button class="btn" id="fill" type="button">Rest bei „Alle anderen“</button></div>
+      <p class="note">Monatsgebühren fallen nur an, wenn du bei dem Anbieter mehr als 0 % lädst. Bei Anbietern mit mehreren Tarifen wird automatisch der günstigste für deinen Anteil gewählt.</p>
+    </section>
+
+    <section class="card result" id="result">
+      <h2>Ergebnis</h2>
+      <div class="kpis">
+        <div class="kpi main"><small>Kosten pro Jahr</small><b id="rTotal">–</b></div>
+        <div class="kpi"><small>Pro Monat</small><b id="rMonth">–</b></div>
+        <div class="kpi"><small>Pro kWh inkl. Gebühren</small><b id="rAvg">–</b></div>
+        <div class="kpi"><small>Pro 100 km</small><b id="r100">–</b></div>
+        <div class="kpi"><small>Gegenüber Einzeltarif</small><b id="rDiff" style="font-size:1.1rem">–</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Welches Abo? SachsenEnergie und EnBW</h2>
+      <div id="compare"></div>
+      <p class="note">Verglichen wird bei deinem Ladeanteil pro Anbieter. Die Spalte „Am günstigsten bei“ zeigt, bei wie vielen kWh pro Jahr bei diesem Anbieter der jeweilige Tarif der günstigste ist.</p>
+    </section>
+
+    <section class="card">
+      <h2>Alles bei einem Tarif laden</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Tarif</th><th class="num">ct/kWh</th><th class="num">Gebühr/Monat</th><th class="num">Kosten/Jahr</th></tr></thead>
+          <tbody id="single"></tbody>
+        </table>
+      </div>
+      <p class="note">Monatsgebühren sind Fixkosten – deshalb ist oft ein einziger günstiger Tarif besser als viele Anbieter. In der Praxis hängt es davon ab, wo du unterwegs laden kannst. Preise Stand Dezember 2026, ohne Gewähr.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+  var PROVIDERS = [
+    { id: "ewe", name: "EWE", pct: 20, tariffs: [{ label: "Standard", price: 0.52, fee: 0 }] },
+    { id: "aral", name: "Aral", pct: 10, tariffs: [{ label: "Standard", price: 0.55, fee: 0 }] },
+    { id: "sachsen", name: "SachsenEnergie", pct: 30, tariffs: [
+      { label: "Ohne Abo", price: 0.50, fee: 0 },
+      { label: "Abo 5 €/Monat", price: 0.45, fee: 5 }] },
+    { id: "enbw", name: "EnBW", pct: 20, tariffs: [
+      { label: "Ohne Abo", price: 0.56, fee: 0 },
+      { label: "Abo 5,99 €/Monat", price: 0.45, fee: 5.99 },
+      { label: "Abo 11,99 €/Monat", price: 0.39, fee: 11.99 }] },
+    { id: "other", name: "Alle anderen", pct: 20, tariffs: [{ label: "Standard", price: 0.62, fee: 0 }] }
+  ];
+  var STORE = "laderechner-v1";
+
+  var eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  var num1 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 1 });
+  var num0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+  function ct(p) { return (p * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " ct"; }
+  function val(id) { var v = parseFloat(document.getElementById(id).value); return isNaN(v) || v < 0 ? 0 : v; }
+  function $(id) { return document.getElementById(id); }
+
+  /* Zeilen je Anbieter */
+  var rowsEl = $("rows");
+  PROVIDERS.forEach(function (p) {
+    var tr = document.createElement("tr");
+    tr.id = "row-" + p.id;
+    tr.innerHTML = '<td>' + p.name + '</td>' +
+      '<td class="num" data-label="Anteil in %"><input type="number" min="0" max="100" step="1" value="' + p.pct + '" data-id="' + p.id + '" aria-label="Anteil ' + p.name + ' in Prozent"></td>' +
+      '<td class="num" data-k data-label="kWh/Jahr"></td><td data-t data-label="Bester Tarif"></td><td class="num" data-c data-label="Kosten/Jahr"></td>';
+    rowsEl.appendChild(tr);
+  });
+
+  /* Eingaben im eigenen Browser merken */
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!s) return;
+      if (s.km != null) $("km").value = s.km;
+      if (s.verbrauch != null) $("verbrauch").value = s.verbrauch;
+      PROVIDERS.forEach(function (p) {
+        if (s.pct && s.pct[p.id] != null) document.querySelector('input[data-id="' + p.id + '"]').value = s.pct[p.id];
+      });
+    } catch (e) {}
+  }
+  function save() {
+    try {
+      var pct = {};
+      PROVIDERS.forEach(function (p) { pct[p.id] = document.querySelector('input[data-id="' + p.id + '"]').value; });
+      localStorage.setItem(STORE, JSON.stringify({ km: $("km").value, verbrauch: $("verbrauch").value, pct: pct }));
+    } catch (e) {}
+  }
+
+  function bestTariff(p, kwh, pct) {
+    var best = null;
+    p.tariffs.forEach(function (t) {
+      var cost = kwh * t.price + (pct > 0 ? 12 * t.fee : 0);
+      if (!best || cost < best.cost) best = { t: t, cost: cost };
+    });
+    return best;
+  }
+
+  /* Ab/bis wie vielen kWh pro Jahr ist ein Tarif der günstigste? */
+  function ranges(p) {
+    var ts = p.tariffs;
+    return ts.map(function (t) {
+      var start = 0, end = Infinity;
+      ts.forEach(function (s) {
+        if (s === t) return;
+        var dF = t.fee - s.fee, dP = s.price - t.price;
+        if (dP > 0) {
+          if (dF > 0) start = Math.max(start, 12 * dF / dP);
+        } else {
+          if (dF >= 0) start = Infinity;
+          else end = Math.min(end, 12 * (-dF) / (t.price - s.price));
+        }
+      });
+      return { t: t, start: start, end: end };
+    });
+  }
+  function rangeText(r) {
+    if (r.start >= r.end) return "nie am günstigsten";
+    if (r.start === 0 && r.end === Infinity) return "immer";
+    if (r.start === 0) return "bis " + num0.format(r.end) + " kWh";
+    if (r.end === Infinity) return "ab " + num0.format(r.start) + " kWh";
+    return num0.format(r.start) + " bis " + num0.format(r.end) + " kWh";
+  }
+
+  function renderCompare(total) {
+    var html = "";
+    PROVIDERS.forEach(function (p) {
+      if (p.tariffs.length < 2) return;
+      var kwh = total * p.pct / 100;
+      var rows = ranges(p).map(function (r) {
+        return { t: r.t, r: r, cost: kwh * r.t.price + 12 * r.t.fee };
+      });
+      var best = rows.reduce(function (a, b) { return b.cost < a.cost ? b : a; });
+      var base = rows[0], head;
+      if (p.pct <= 0) {
+        head = "Du lädst hier 0 % – ein Abo lohnt sich nicht.";
+      } else if (best === base) {
+        head = "Empfehlung: <b>" + best.t.label + "</b> bei deinen " + num0.format(kwh) + " kWh pro Jahr.";
+      } else {
+        head = "Empfehlung: <b>" + best.t.label + "</b> bei deinen " + num0.format(kwh) + " kWh pro Jahr. Du sparst " + eur.format(base.cost - best.cost) + " pro Jahr gegenüber „Ohne Abo“.";
+      }
+      html += '<h3>' + p.name + '</h3><p class="reco">' + head + '</p>' +
+        '<div class="scroll"><table><thead><tr><th>Tarif</th><th class="num">ct/kWh</th><th class="num">Gebühr/Monat</th><th class="num">Kosten/Jahr</th><th>Am günstigsten bei</th></tr></thead><tbody>' +
+        rows.map(function (x) {
+          var isBest = p.pct > 0 && x === best;
+          return '<tr class="' + (isBest ? "best" : "") + '"><td>' + x.t.label + (isBest ? '<span class="tag">Empfehlung</span>' : '') + '</td>' +
+            '<td class="num" data-label="ct/kWh">' + (x.t.price * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + '</td>' +
+            '<td class="num" data-label="Gebühr/Monat">' + (x.t.fee ? eur.format(x.t.fee) : "–") + '</td>' +
+            '<td class="num" data-label="Kosten/Jahr">' + (p.pct > 0 ? eur.format(x.cost) : "–") + '</td>' +
+            '<td data-label="Am günstigsten bei">' + rangeText(x.r) + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+    });
+    $("compare").innerHTML = html;
+  }
+
+  function calc() {
+    var km = val("km"), cons = val("verbrauch");
+    var total = km * cons / 100;
+    $("kwhInfo").textContent = "Das ergibt rund " + num0.format(total) + " kWh pro Jahr.";
+
+    var sumPct = 0, sumKwh = 0, sumCost = 0;
+    PROVIDERS.forEach(function (p) {
+      var inp = document.querySelector('input[data-id="' + p.id + '"]');
+      var pct = parseFloat(inp.value); if (isNaN(pct) || pct < 0) pct = 0;
+      p.pct = pct;
+      var kwh = total * pct / 100;
+      var b = bestTariff(p, kwh, pct);
+      var row = $("row-" + p.id);
+      row.querySelector("[data-k]").textContent = num0.format(kwh);
+      var info = pct > 0 ? (p.tariffs.length > 1 ? b.t.label + " · " + ct(b.t.price) : ct(b.t.price)) : "–";
+      row.querySelector("[data-t]").textContent = info;
+      row.querySelector("[data-c]").textContent = pct > 0 ? eur.format(b.cost) : "–";
+      sumPct += pct; sumKwh += kwh; sumCost += pct > 0 ? b.cost : 0;
+    });
+
+    var ok = Math.abs(sumPct - 100) < 0.001;
+    $("sumPct").textContent = num1.format(sumPct) + " %";
+    $("sumKwh").textContent = num0.format(sumKwh);
+    $("sumCost").textContent = eur.format(sumCost);
+    $("sumBox").className = "status" + (ok ? "" : " bad");
+    var rest = 100 - sumPct;
+    $("sumMsg").textContent = ok ? "Summe passt: 100 %" :
+      sumPct < 100 ? "Es fehlen noch " + num1.format(rest) + " %" : "Du bist " + num1.format(-rest) + " % über 100 %";
+    $("fill").style.display = ok ? "none" : "";
+    $("result").className = "card result" + (ok && total > 0 ? "" : " dim");
+    renderCompare(total);
+
+    var singles = [];
+    PROVIDERS.forEach(function (p) {
+      p.tariffs.forEach(function (t) {
+        singles.push({ name: p.name + (p.tariffs.length > 1 ? " – " + t.label : ""), price: t.price, fee: t.fee, cost: total * t.price + 12 * t.fee });
+      });
+    });
+    singles.sort(function (a, b) { return a.cost - b.cost; });
+    $("single").innerHTML = singles.map(function (s, i) {
+      return '<tr class="' + (i === 0 ? "best" : "") + '"><td>' + s.name + (i === 0 ? '<span class="tag">am günstigsten</span>' : '') + '</td><td class="num" data-label="ct/kWh">' +
+        (s.price * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + '</td><td class="num" data-label="Gebühr/Monat">' + (s.fee ? eur.format(s.fee) : "–") + '</td><td class="num" data-label="Kosten/Jahr">' + eur.format(s.cost) + '</td></tr>';
+    }).join("");
+
+    if (ok && total > 0) {
+      $("rTotal").textContent = eur.format(sumCost);
+      $("rMonth").textContent = eur.format(sumCost / 12);
+      $("rAvg").textContent = ct(sumCost / total);
+      $("r100").textContent = km > 0 ? eur.format(sumCost / km * 100) : "–";
+      var d = sumCost - singles[0].cost;
+      $("rDiff").textContent = d < 0.005 ? "Du bist schon am günstigsten" : eur.format(d) + " mehr als „" + singles[0].name + "“";
+    } else {
+      ["rTotal", "rMonth", "rAvg", "r100", "rDiff"].forEach(function (id) { $(id).textContent = "–"; });
+    }
+  }
+
+  document.addEventListener("input", function () { calc(); save(); });
+  $("fill").addEventListener("click", function () {
+    var sumOthers = 0;
+    PROVIDERS.forEach(function (p) { if (p.id !== "other") sumOthers += p.pct; });
+    document.querySelector('input[data-id="other"]').value = Math.max(0, Math.round((100 - sumOthers) * 100) / 100);
+    calc(); save();
+  });
+
+  /* Hell/Dunkel wie auf der Hauptseite */
+  if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+  addEventListener("message", function (e) { if (e.data && e.data.type === "theme") document.documentElement.dataset.theme = e.data.theme; });
+
+  load();
+  calc();
+</script>
+</body>
+</html>
