@@ -78,7 +78,7 @@ window.WEBAPPS = [
     status: "Live",
     tags: ["Design", "Print", "Werkzeug"],
     jahr: "2026"
-  }; 
+  },
   {
     id: "laderechner",
     titel: "Laderechner",
