@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Wissen – Wikipedia im Waldton</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a6a3a'/%3E%3Cpath d='M16 6c5 4 7 8 4 13-1 2-3 3-4 3s-3-1-4-3c-3-5-1-9 4-13z' fill='%23f3efe6'/%3E%3C/svg%3E">
+<style>
+  @font-face { font-family: "Gemunu Libre"; src: url("../assets/fonts/gemunu-libre-latin.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+
+  /* Farbwelt: Moos, Rinde, Sand, Terrakotta */
+  :root {
+    --bg: #f1ece0;
+    --surface: #faf7ef;
+    --surface2: #e9e3d3;
+    --border: #d6cdb6;
+    --text: #2c2b21;
+    --muted: #6c6850;
+    --moss: #476b3a;
+    --moss-d: #34502b;
+    --clay: #b0603a;
+    --link: #3d6a45;
+    --link-hover: #b0603a;
+    --mark: #f0dc9a;
+    --shadow: 0 1px 2px rgba(60, 50, 20, .08), 0 6px 24px rgba(60, 50, 20, .06);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #171b13;
+    --surface: #1e231a;
+    --surface2: #272e22;
+    --border: #36402f;
+    --text: #e7e3d2;
+    --muted: #a6a58b;
+    --moss: #9cc07f;
+    --moss-d: #b9d79e;
+    --clay: #dd9a72;
+    --link: #a6cc8a;
+    --link-hover: #e8ad88;
+    --mark: #5b5424;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Gemunu Libre", system-ui, sans-serif; font-size: 19px; line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { color: var(--link-hover); }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--clay); outline-offset: 2px; border-radius: 4px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Kopfzeile */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar { max-width: 1180px; margin: 0 auto; padding: 10px clamp(14px, 3vw, 28px); display: flex; align-items: center; gap: 12px; }
+  .brand { font-weight: 800; font-size: 1.7rem; line-height: 1; color: var(--moss-d); text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+  .brand em { font-style: normal; color: var(--clay); }
+  .brand:hover { color: var(--moss-d); }
+  .search { position: relative; flex: 1; min-width: 0; }
+  .search input {
+    width: 100%; padding: 9px 14px 9px 40px; font-size: 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+  .suggest {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
+    max-height: min(70vh, 480px); overflow-y: auto;
+  }
+  .suggest[hidden] { display: none; }
+  .suggest li { display: flex; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+  .suggest li[aria-selected="true"], .suggest li:hover { background: var(--surface2); }
+  .suggest .thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--surface2) center / cover; flex: none; }
+  .suggest b { display: block; font-weight: 800; line-height: 1.2; }
+  .suggest small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.25; }
+  .tools { display: flex; gap: 6px; align-items: center; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
+    padding: 7px 14px; font-size: .9rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--text);
+  }
+  .chip:hover { border-color: var(--moss); color: var(--text); }
+  select.chip { padding-right: 8px; }
+  .chip.icon { padding: 7px 10px; line-height: 1; }
+
+  /* Seitenrahmen */
+  main { max-width: 1180px; margin: 0 auto; padding: clamp(18px, 4vw, 44px) clamp(14px, 3vw, 28px) 56px; }
+  .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .layout.nosb { grid-template-columns: minmax(0, 1fr); }
+  aside.toc { position: sticky; top: 84px; max-height: calc(100vh - 104px); overflow-y: auto; font-size: .95rem; padding-right: 6px; }
+  aside.toc h2 { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  aside.toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--border); }
+  aside.toc a { display: block; padding: 3px 0 3px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--muted); text-decoration: none; line-height: 1.3; }
+  aside.toc a.sub { padding-left: 26px; font-size: .9rem; }
+  aside.toc a:hover { color: var(--text); }
+  aside.toc a.on { color: var(--moss-d); border-left-color: var(--clay); font-weight: 700; }
+  [data-theme="dark"] aside.toc a.on { color: var(--moss); }
+  details.toc-m { display: none; }
+
+  /* Startseite */
+  .hero { padding: clamp(14px, 4vw, 40px) 0 28px; }
+  .hero h1 { font-size: clamp(2.4rem, 1.6rem + 4vw, 4.2rem); line-height: .95; font-weight: 800; margin: 0 0 12px; color: var(--moss-d); letter-spacing: -.015em; }
+  .hero h1 em { font-style: normal; color: var(--clay); }
+  .hero p { color: var(--muted); max-width: 52ch; margin: 0; font-size: 1.1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 8px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: clamp(16px, 3vw, 26px); box-shadow: var(--shadow); }
+  .card h2 { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clay); margin: 0 0 12px; }
+  .card.wide { grid-column: 1 / -1; }
+  .tfa { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 22px; align-items: start; }
+  .tfa img { width: 100%; border-radius: 12px; display: block; background: var(--surface2); }
+  .tfa h3 { font-size: 1.8rem; line-height: 1.05; margin: 0 0 4px; font-weight: 800; }
+  .tfa h3 a { color: var(--moss-d); text-decoration: none; }
+  [data-theme="dark"] .tfa h3 a { color: var(--moss); }
+  .tfa .desc { color: var(--muted); font-style: italic; margin: 0 0 8px; }
+  .tfa p { margin: 0 0 8px; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+  .list li:last-child { border-bottom: 0; }
+  .list a { text-decoration: none; font-weight: 600; }
+  .list small { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); margin: 0; }
+  .tagrow { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Artikel */
+  article.page { min-width: 0; }
+  article.page > header { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  article.page > header h1 { font-size: clamp(2.3rem, 1.5rem + 3.5vw, 3.6rem); line-height: 1; font-weight: 800; margin: 0; color: var(--moss-d); letter-spacing: -.01em; overflow-wrap: anywhere; }
+  [data-theme="dark"] article.page > header h1 { color: var(--moss); }
+  article.page > header p { margin: 8px 0 0; color: var(--muted); font-style: italic; font-size: 1.1rem; }
+  .content { max-width: 74ch; overflow-wrap: break-word; }
+  .content > div > p:first-of-type, .content > p:first-of-type { font-size: 1.12em; }
+  .content p { margin: 0 0 1em; }
+  .content h2, .content h3, .content h4 { font-weight: 800; line-height: 1.1; color: var(--moss-d); margin: 1.6em 0 .5em; }
+  [data-theme="dark"] .content h2, [data-theme="dark"] .content h3, [data-theme="dark"] .content h4 { color: var(--moss); }
+  .content h2 { font-size: 2rem; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .content h3 { font-size: 1.5rem; }
+  .content h4 { font-size: 1.2rem; }
+  .content ul, .content ol { padding-left: 1.4em; margin: 0 0 1em; }
+  .content li { margin: .15em 0; }
+  .content dl { margin: 0 0 1em; } .content dd { margin-left: 1.4em; }
+  .content blockquote { margin: 1em 0; padding: .2em 1.2em; border-left: 3px solid var(--clay); color: var(--muted); }
+  .content sup, .content sub { line-height: 0; }
+  .content sup.reference a { text-decoration: none; font-weight: 700; }
+  .content .mw-heading { position: relative; }
+  .content img { max-width: 100%; height: auto; }
+  .content a.mw-redirect { }
+  .content .hatnote { font-style: italic; color: var(--muted); padding-left: 1em; border-left: 3px solid var(--border); margin-bottom: 1.2em; }
+  .content .reflist, .content .references { font-size: .85em; color: var(--muted); }
+  .content .reflist ol { padding-left: 2em; }
+  .content .reflist a { overflow-wrap: anywhere; }
+  .content .mw-cite-backlink a { text-decoration: none; }
+  .content .gallery { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .content .gallerybox { margin: 0; font-size: .85em; }
+  .content .gallerytext { color: var(--muted); }
+
+  /* Bilder */
+  .content figure { margin: 0 0 1em; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: .88em; color: var(--muted); }
+  .content figure img { border-radius: 8px; display: block; margin: 0 auto; }
+  .content figcaption { padding: 8px 4px 2px; line-height: 1.35; }
+  .content figure[typeof~="mw:File/Thumb"], .content figure[typeof~="mw:File/Frame"], .content figure.mw-default-size { float: right; clear: right; width: min(300px, 46%); margin: .3em 0 1em 1.4em; }
+  .content figure.mw-halign-left { float: left; clear: left; margin: .3em 1.4em 1em 0; }
+  .content figure.mw-halign-center { float: none; margin-left: auto; margin-right: auto; }
+  .content .thumb { margin: 0 0 1em; }
+  .content .thumb.tright { float: right; clear: right; width: min(300px, 46%); margin-left: 1.4em; }
+  .content .thumb.tleft { float: left; clear: left; width: min(300px, 46%); margin-right: 1.4em; }
+  .content .thumbinner { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: .88em; color: var(--muted); width: auto !important; }
+  .content .thumbcaption { padding-top: 6px; }
+  .content .magnify { display: none; }
+
+  /* Tabellen */
+  .tablewrap { overflow-x: auto; margin: 0 0 1.2em; max-width: 100%; }
+  .tablewrap.infobox-wrap { float: right; clear: right; width: min(21rem, 46%); margin: .3em 0 1em 1.4em; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+  .content table { border-collapse: collapse; font-size: .9em; }
+  .content table.wikitable { width: 100%; }
+  .content th, .content td { padding: 6px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+  .content th { background: var(--surface2); font-weight: 700; }
+  .infobox-wrap table { width: 100%; font-size: .82em; border-collapse: separate; border-spacing: 0; }
+  .infobox-wrap th, .infobox-wrap td { border: 0; border-bottom: 1px solid var(--border); padding: 5px 10px; }
+  .infobox-wrap tr:last-child > * { border-bottom: 0; }
+  .infobox-wrap caption, .infobox-wrap .infobox-title { font-weight: 800; font-size: 1.15em; padding: 10px; text-align: center; background: var(--moss); color: #fff; }
+  [data-theme="dark"] .infobox-wrap caption, [data-theme="dark"] .infobox-wrap .infobox-title { color: #14180f; }
+  .infobox-wrap img { margin: 0 auto; }
+
+  /* Suche, Status */
+  .results { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .results li { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+  .results h3 { margin: 0 0 2px; font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+  .results p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .searchmatch { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; font-weight: 700; }
+  .state { padding: 40px 0; color: var(--muted); }
+  .state h1 { color: var(--moss-d); font-size: 2.2rem; margin: 0 0 8px; line-height: 1.05; }
+  .dots { display: inline-flex; gap: 6px; vertical-align: middle; margin-right: 10px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--moss); animation: bob 1s infinite ease-in-out; }
+  .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes bob { 0%, 80%, 100% { opacity: .25; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .dots i { animation: none; } }
+
+  footer.foot { max-width: 1180px; margin: 0 auto; padding: 22px clamp(14px, 3vw, 28px) 40px; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+  footer.foot p { margin: 0 0 6px; max-width: 80ch; }
+  .srcline { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--border); font-size: .9rem; color: var(--muted); clear: both; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    aside.toc { display: none; }
+    details.toc-m { display: block; margin: 0 0 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 4px 16px; }
+    details.toc-m summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+    details.toc-m ol { list-style: none; margin: 0 0 8px; padding: 0; }
+    details.toc-m a { display: block; padding: 5px 0; text-decoration: none; }
+    details.toc-m a.sub { padding-left: 16px; font-size: .92em; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 18px; }
+    .bar { flex-wrap: wrap; row-gap: 8px; }
+    .brand { font-size: 1.5rem; }
+    .search { order: 3; flex-basis: 100%; }
+    .tools { margin-left: auto; }
+    .tfa { grid-template-columns: 1fr; }
+    .tfa img { max-width: 320px; }
+    .content figure[typeof~="mw:File/Thumb"], .content figure[typeof~="mw:File/Frame"], .content figure.mw-default-size,
+    .content figure.mw-halign-left, .content .thumb.tright, .content .thumb.tleft, .tablewrap.infobox-wrap { float: none; width: 100%; margin: 0 0 1em; }
+    .chip.rand span { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#" id="brand">wissen<em>/</em></a>
+    <form class="search" id="searchForm" role="search" autocomplete="off">
+      <label for="q" class="sr">Artikel suchen</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Artikel suchen …" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list" enterkeyhint="search" spellcheck="false">
+      <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+    </form>
+    <div class="tools">
+      <label for="lang" class="sr">Sprache</label>
+      <select class="chip" id="lang">
+        <option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option>
+        <option value="es">Español</option><option value="it">Italiano</option><option value="nl">Nederlands</option>
+      </select>
+      <button class="chip rand" id="rand" type="button" title="Zufälliger Artikel">🍃 <span>Zufall</span></button>
+      <button class="chip icon" id="theme" type="button" title="Hell / Dunkel" aria-label="Hell oder Dunkel umschalten"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="view" aria-live="polite"></main>
+
+<footer class="foot">
+  <p>Die Inhalte stammen aus der freien Enzyklopädie Wikipedia und stehen unter der Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Autorinnen und Autoren sind in der Versionsgeschichte des jeweiligen Artikels aufgeführt.</p>
+  <p>Dies ist ein privater Test-Reader mit eigener Gestaltung und keine Seite der Wikimedia Foundation.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var view = $("#view"), qIn = $("#q"), sug = $("#suggest"), langSel = $("#lang");
+  var LANGS = ["de", "en", "fr", "es", "it", "nl"];
+  var lang = "de", token = 0, obs = null;
+
+  /* ---------- Hilfen ---------- */
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function fixUrl(u) { return u && u.indexOf("//") === 0 ? "https:" + u : u; }
+  function nice(t) { return String(t).replace(/_/g, " "); }
+  function artHref(t, l) { return "#" + (l || lang) + "/" + encodeURIComponent(nice(t)); }
+  function go(h) { if (location.hash === h) route(); else location.hash = h; }
+  function wiki(l) { return "https://" + l + ".wikipedia.org"; }
+
+  function api(params, l) {
+    var u = new URL(wiki(l || lang) + "/w/api.php");
+    var p = Object.assign({ format: "json", formatversion: "2", origin: "*" }, params);
+    Object.keys(p).forEach(function (k) { u.searchParams.set(k, p[k]); });
+    return fetch(u.toString()).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+
+  /* ---------- Theme ---------- */
+  var savedTheme = store("wissen-theme");
+  function applyTheme(t) { document.documentElement.dataset.theme = t; }
+  applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  $("#theme").addEventListener("click", function () {
+    var n = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(n); store("wissen-theme", n);
+  });
+
+  /* ---------- Verlauf ---------- */
+  function history() { try { return JSON.parse(store("wissen-verlauf") || "[]"); } catch (e) { return []; } }
+  function remember(t) {
+    var h = history().filter(function (x) { return !(x.t === t && x.l === lang); });
+    h.unshift({ t: t, l: lang }); store("wissen-verlauf", JSON.stringify(h.slice(0, 10)));
+  }
+
+  /* ---------- Router ---------- */
+  function parseHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#/, ""));
+    if (!h) return { type: "home" };
+    var m = h.match(/^([a-z]{2})\?suche=(.*)$/);
+    if (m) return { type: "search", lang: m[1], q: m[2] };
+    m = h.match(/^([a-z]{2})\/(.+)$/);
+    if (m && LANGS.indexOf(m[1]) > -1) return { type: "article", lang: m[1], title: m[2] };
+    return { type: "article", lang: lang, title: h };
+  }
+
+  function route() {
+    var r = parseHash(), my = ++token;
+    if (r.lang && LANGS.indexOf(r.lang) > -1) { lang = r.lang; langSel.value = lang; store("wissen-lang", lang); }
+    hideSuggest();
+    if (obs) { obs.disconnect(); obs = null; }
+    if (r.type === "home") return home(my);
+    if (r.type === "search") { qIn.value = r.q; return search(r.q, my); }
+    return article(r.title, my);
+  }
+
+  function loading(msg) { view.innerHTML = '<div class="state"><span class="dots"><i></i><i></i><i></i></span>' + esc(msg || "Lade …") + "</div>"; }
+  function fail(title, text) {
+    view.innerHTML = '<div class="state"><h1>' + esc(title) + "</h1><p>" + text + '</p><p><a href="#">Zur Startseite</a></p></div>';
+  }
+  function top() { window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" }); }
+
+  /* ---------- Startseite ---------- */
+  function home(my) {
+    document.title = "Wissen – Wikipedia im Waldton";
+    qIn.value = "";
+    var hist = history().filter(function (x) { return x.l === lang; });
+    view.innerHTML =
+      '<section class="hero"><h1>Was möchtest du<br>heute <em>wissen/</em></h1>' +
+      "<p>Ein ruhiger Blick in die Wikipedia: Tippe oben einen Begriff ein oder lass dich überraschen.</p></section>" +
+      '<div class="cards">' +
+      '<section class="card wide" id="tfa"><h2>Empfohlener Artikel</h2><p class="empty"><span class="dots"><i></i><i></i><i></i></span>Lade …</p></section>' +
+      '<section class="card"><h2>Meistgelesen</h2><div id="most"><p class="empty">Lade …</p></div></section>' +
+      '<section class="card"><h2>Zuletzt gelesen</h2><div id="hist">' +
+      (hist.length ? '<ul class="list">' + hist.map(function (x) { return '<li><a href="' + artHref(x.t, x.l) + '">' + esc(x.t) + "</a></li>"; }).join("") + "</ul>"
+        : '<p class="empty">Noch nichts. Deine zuletzt gelesenen Artikel erscheinen hier, nur auf diesem Gerät gespeichert.</p>') +
+      "</div></section></div>";
+    feed(my);
+  }
+
+  function feed(my, back) {
+    var d = new Date(); d.setDate(d.getDate() - (back || 0));
+    var path = d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0");
+    fetch(wiki(lang) + "/api/rest_v1/feed/featured/" + path)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (f) {
+        if (my !== token) return;
+        var t = f.tfa, box = $("#tfa");
+        if (box) {
+          if (t && (t.titles || t.title)) {
+            var tt = nice((t.titles && t.titles.normalized) || t.title);
+            box.innerHTML = "<h2>Empfohlener Artikel</h2>" + '<div class="tfa">' +
+              (t.thumbnail ? '<a href="' + artHref(tt) + '"><img src="' + esc(fixUrl(t.thumbnail.source)) + '" alt="" loading="lazy"></a>' : "<span></span>") +
+              "<div><h3><a href=\"" + artHref(tt) + '">' + esc(tt) + "</a></h3>" +
+              (t.description ? '<p class="desc">' + esc(t.description) + "</p>" : "") +
+              "<p>" + esc(t.extract || "") + "</p></div></div>";
+            if (!t.thumbnail) box.querySelector(".tfa").style.gridTemplateColumns = "1fr";
+          } else box.innerHTML = '<h2>Empfohlener Artikel</h2><p class="empty">Heute gibt es keinen empfohlenen Artikel. Probier die Suche oder „Zufall“.</p>';
+        }
+        var most = f.mostread && f.mostread.articles, m = $("#most");
+        if (m) {
+          var skip = /^(Wikipedia:|Spezial:|Special:|Hauptseite|Main_Page|Portal:|Datei:|File:|Hilfe:|Help:)/;
+          var arts = (most || []).filter(function (a) { return !skip.test(a.article || ""); }).slice(0, 8);
+          m.innerHTML = arts.length ? '<ul class="list">' + arts.map(function (a) {
+            var n = nice(a.article);
+            return '<li><a href="' + artHref(n) + '">' + esc(n) + "</a><small>" + (a.views || 0).toLocaleString("de-DE") + "×</small></li>";
+          }).join("") + "</ul>" : '<p class="empty">Keine Daten verfügbar.</p>';
+        }
+      })
+      .catch(function () {
+        if (my !== token) return;
+        if (!back) return feed(my, 1);
+        var box = $("#tfa"), m = $("#most");
+        if (box) box.innerHTML = '<h2>Empfohlener Artikel</h2><p class="empty">Der Tagesfeed ist gerade nicht erreichbar. Die Suche funktioniert trotzdem.</p>';
+        if (m) m.innerHTML = '<p class="empty">Nicht erreichbar.</p>';
+      });
+  }
+
+  /* ---------- Suche ---------- */
+  function search(q, my) {
+    document.title = "Suche: " + q + " – Wissen";
+    loading("Suche nach „" + q + "“ …");
+    api({ action: "query", list: "search", srsearch: q, srlimit: 20, srprop: "snippet", srnamespace: 0 })
+      .then(function (d) {
+        if (my !== token) return;
+        var items = (d.query && d.query.search) || [];
+        top();
+        if (!items.length) return fail("Nichts gefunden", "Zu „" + esc(q) + "“ gibt es keine Treffer. Versuch einen anderen Begriff.");
+        view.innerHTML = '<h1 style="font-size:2.2rem;line-height:1;margin:0 0 18px;font-weight:800;color:var(--moss-d)">Treffer für „' + esc(q) + "“</h1>" +
+          '<ul class="results">' + items.map(function (it) {
+            var sn = (it.snippet || "").replace(/<(?!\/?span\b)[^>]*>/g, "").replace(/<span[^>]*>/g, '<span class="searchmatch">');
+            return '<li><h3><a href="' + artHref(it.title) + '">' + esc(it.title) + "</a></h3><p>" + sn + " …</p></li>";
+          }).join("") + "</ul>";
+      })
+      .catch(function () { if (my === token) fail("Keine Verbindung", "Die Wikipedia ist gerade nicht erreichbar."); });
+  }
+
+  /* ---------- Vorschläge ---------- */
+  var sugItems = [], sugIdx = -1, sugSeq = 0, deb;
+  function hideSuggest() { sug.hidden = true; sugIdx = -1; qIn.setAttribute("aria-expanded", "false"); }
+  function showSuggest(items) {
+    sugItems = items; sugIdx = -1;
+    if (!items.length) return hideSuggest();
+    sug.innerHTML = items.map(function (it, i) {
+      return '<li role="option" data-i="' + i + '" id="s' + i + '"><span class="thumb"' +
+        (it.thumb ? ' style="background-image:url(' + esc(fixUrl(it.thumb)) + ')"' : "") + '></span><span><b>' + esc(it.title) + "</b>" +
+        (it.desc ? "<small>" + esc(it.desc) + "</small>" : "") + "</span></li>";
+    }).join("");
+    sug.hidden = false; qIn.setAttribute("aria-expanded", "true");
+  }
+  function mark(i) {
+    var lis = sug.querySelectorAll("li");
+    lis.forEach(function (li, k) { li.setAttribute("aria-selected", k === i ? "true" : "false"); });
+    sugIdx = i;
+    if (lis[i]) { lis[i].scrollIntoView({ block: "nearest" }); qIn.setAttribute("aria-activedescendant", lis[i].id); }
+  }
+  qIn.addEventListener("input", function () {
+    clearTimeout(deb);
+    var q = qIn.value.trim();
+    if (q.length < 2) return hideSuggest();
+    deb = setTimeout(function () {
+      var seq = ++sugSeq;
+      api({ action: "query", generator: "prefixsearch", gpssearch: q, gpslimit: 8, gpsnamespace: 0, prop: "pageimages|description", piprop: "thumbnail", pithumbsize: 80 })
+        .then(function (d) {
+          if (seq !== sugSeq) return;
+          var pages = (d.query && d.query.pages) || [];
+          pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+          showSuggest(pages.map(function (p) { return { title: p.title, desc: p.description, thumb: p.thumbnail && p.thumbnail.source }; }));
+        }).catch(hideSuggest);
+    }, 180);
+  });
+  qIn.addEventListener("keydown", function (e) {
+    if (sug.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); mark((sugIdx + 1) % sugItems.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark((sugIdx - 1 + sugItems.length) % sugItems.length); }
+    else if (e.key === "Escape") hideSuggest();
+  });
+  sug.addEventListener("mousedown", function (e) {
+    var li = e.target.closest("li"); if (!li) return;
+    e.preventDefault(); var it = sugItems[+li.dataset.i]; hideSuggest(); qIn.value = it.title; go(artHref(it.title));
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".search")) hideSuggest(); });
+  $("#searchForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var q = qIn.value.trim(); if (!q) return;
+    if (sugIdx > -1 && sugItems[sugIdx]) { var t = sugItems[sugIdx].title; hideSuggest(); return go(artHref(t)); }
+    hideSuggest(); qIn.blur();
+    go("#" + lang + "?suche=" + encodeURIComponent(q));
+  });
+
+  /* ---------- Toolbar ---------- */
+  $("#brand").addEventListener("click", function (e) { e.preventDefault(); if (location.hash && location.hash !== "#") location.hash = ""; else route(); });
+  $("#rand").addEventListener("click", function () {
+    loading("Suche einen Zufallsartikel …");
+    api({ action: "query", list: "random", rnnamespace: 0, rnlimit: 1 })
+      .then(function (d) { go(artHref(d.query.random[0].title)); })
+      .catch(function () { fail("Keine Verbindung", "Die Wikipedia ist gerade nicht erreichbar."); });
+  });
+  langSel.addEventListener("change", function () {
+    var old = lang, nl = langSel.value, r = parseHash();
+    if (r.type !== "article") { lang = nl; store("wissen-lang", nl); return r.type === "home" ? go("#") : go("#" + nl + "?suche=" + encodeURIComponent(r.q)); }
+    api({ action: "query", prop: "langlinks", titles: r.title, lllang: nl, redirects: 1 }, old)
+      .then(function (d) {
+        var p = d.query && d.query.pages && d.query.pages[0], ll = p && p.langlinks && p.langlinks[0];
+        if (ll) go(artHref(ll.title, nl)); else { lang = nl; store("wissen-lang", nl); go("#" + nl + "?suche=" + encodeURIComponent(r.title)); }
+      }).catch(function () { lang = nl; go("#"); });
+  });
+
+  /* ---------- Artikel ---------- */
+  var NS = /^(Datei|File|Bild|Image|Kategorie|Category|Spezial|Special|Hilfe|Help|Wikipedia|Portal|Vorlage|Template|Benutzer|User|Benutzerin|Diskussion|Talk|Media|MediaWiki|Modul|Module|Fichier|Catégorie|Archivo|Categoría|Categoria|File|Bestand|Categorie|Speciaal|Spécial|Especial|Speciale):/i;
+
+  function sanitize(html, l) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var root = doc.body;
+    root.querySelectorAll("script,style,link,meta,iframe,object,embed,form,input,button,textarea,select,noscript,template,base,svg,.mw-editsection,.navbox,.navbox-styles,.noprint,.mw-empty-elt,.mwe-math-mathml-a11y,.mwe-math-mathml-inline,.mwe-math-mathml-display,.sistersitebox,.mw-authority-control,.printfooter,.catlinks,.toc,#toc,.mw-references-wrap > .mw-collapsible-toggle")
+      .forEach(function (n) { n.remove(); });
+    root.querySelectorAll('[style*="display:none"],[style*="display: none"],[hidden]').forEach(function (n) { n.remove(); });
+
+    root.querySelectorAll("*").forEach(function (el) {
+      Array.prototype.slice.call(el.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase();
+        if (n.indexOf("on") === 0 || n === "style" || n === "bgcolor" || n === "color" || n === "face" || n === "background" ||
+          n.indexOf("data-mw") === 0) el.removeAttribute(a.name);
+      });
+    });
+
+    root.querySelectorAll("img").forEach(function (img) {
+      img.src = fixUrl(img.getAttribute("src") || "");
+      var ss = img.getAttribute("srcset");
+      if (ss) img.setAttribute("srcset", ss.replace(/(^|,\s*)\/\//g, "$1https://"));
+      img.setAttribute("loading", "lazy"); img.setAttribute("decoding", "async"); img.removeAttribute("width"); img.removeAttribute("height");
+    });
+
+    root.querySelectorAll("a").forEach(function (a) {
+      var href = a.getAttribute("href") || "", cls = a.className || "";
+      if (/(^|\s)new(\s|$)/.test(cls)) { return unwrap(a, "span"); }
+      if (href.indexOf("javascript:") === 0 || href.indexOf("data:") === 0) { return unwrap(a, "span"); }
+      if (href.charAt(0) === "#") { a.setAttribute("data-anchor", href.slice(1)); a.setAttribute("href", "#"); return; }
+      var m = href.match(/^(?:https?:)?(?:\/\/[a-z-]+\.wikipedia\.org)?\/wiki\/([^?#]*)/i);
+      var wikiHost = /^(?:https?:)?\/\/([a-z-]+)\.wikipedia\.org/i.exec(href);
+      if (m && (!wikiHost || wikiHost[1] === l)) {
+        var t; try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; }
+        if (NS.test(t)) {
+          if (a.querySelector("img")) return unwrap(a, "span");
+          a.setAttribute("href", wiki(l) + "/wiki/" + m[1]); a.target = "_blank"; a.rel = "noopener noreferrer"; return;
+        }
+        a.setAttribute("href", artHref(t, l)); a.removeAttribute("title"); return;
+      }
+      if (/^(https?:)?\/\//.test(href)) { a.setAttribute("href", fixUrl(href)); a.target = "_blank"; a.rel = "noopener noreferrer"; return; }
+      if (href.charAt(0) === "/") { a.setAttribute("href", wiki(l) + href); a.target = "_blank"; a.rel = "noopener noreferrer"; return; }
+      a.removeAttribute("href");
+    });
+
+    var tables = Array.prototype.filter.call(root.querySelectorAll("table"), function (t) { return !t.parentElement.closest("table"); });
+    tables.forEach(function (t) {
+      var w = doc.createElement("div"), info = /(^|\s)(infobox|infobox_v2|infobox_v3|vcard|geography)(\s|$)/.test(t.className) ||
+        /(^|\s)infobox/.test(t.getAttribute("class") || "");
+      w.className = "tablewrap" + (info ? " infobox-wrap" : "");
+      t.parentNode.insertBefore(w, t); w.appendChild(t);
+    });
+    return root;
+  }
+  function unwrap(a, tag) {
+    var s = a.ownerDocument.createElement(tag);
+    while (a.firstChild) s.appendChild(a.firstChild);
+    a.parentNode.replaceChild(s, a);
+  }
+
+  function article(title, my) {
+    document.title = title + " – Wissen";
+    loading("Lade „" + title + "“ …");
+    var pTxt = api({ action: "parse", page: title, prop: "text|displaytitle", redirects: 1, disableeditsection: 1, disablelimitreport: 1, disabletoc: 1 });
+    var pDesc = api({ action: "query", prop: "description", titles: title, redirects: 1 }).catch(function () { return null; });
+    Promise.all([pTxt, pDesc]).then(function (res) {
+      if (my !== token) return;
+      var d = res[0], extra = res[1];
+      if (d.error) {
+        top();
+        return fail("Nicht gefunden", "Einen Artikel „" + esc(title) + "“ gibt es hier nicht. <a href=\"#" + lang + "?suche=" + encodeURIComponent(title) + '">In der Suche nachschauen</a>.');
+      }
+      var p = d.parse, root = sanitize(p.text, lang);
+      var shown = new DOMParser().parseFromString(p.displaytitle || p.title, "text/html").body.textContent || p.title;
+      var pg = extra && extra.query && extra.query.pages && extra.query.pages[0];
+      var desc = pg && pg.description;
+      document.title = p.title + " – Wissen"; remember(p.title);
+
+      /* Gliederung */
+      var heads = Array.prototype.slice.call(root.querySelectorAll("h2[id],h3[id]")).filter(function (h) { return h.textContent.trim(); });
+      var tocHtml = heads.map(function (h) {
+        return '<li><a href="#" data-anchor="' + esc(h.id) + '" class="' + (h.tagName === "H3" ? "sub" : "") + '">' + esc(h.textContent.trim()) + "</a></li>";
+      }).join("");
+      var url = wiki(lang) + "/wiki/" + encodeURIComponent(p.title.replace(/ /g, "_"));
+      var hist = wiki(lang) + "/w/index.php?title=" + encodeURIComponent(p.title.replace(/ /g, "_")) + "&action=history";
+
+      view.innerHTML = '<div class="layout' + (heads.length ? "" : " nosb") + '">' +
+        (heads.length ? '<aside class="toc" aria-label="Gliederung"><h2>Inhalt</h2><ol>' + tocHtml + "</ol></aside>" : "") +
+        '<article class="page"><header><h1>' + esc(shown) + "</h1>" + (desc ? "<p>" + esc(desc) + "</p>" : "") + "</header>" +
+        (heads.length ? '<details class="toc-m"><summary>Inhalt</summary><ol>' + tocHtml + "</ol></details>" : "") +
+        '<div class="content" id="body"></div>' +
+        '<p class="srcline">Quelle: <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.title) + " in der Wikipedia</a> · " +
+        '<a href="' + esc(hist) + '" target="_blank" rel="noopener noreferrer">Autoren und Versionen</a> · Lizenz CC BY-SA 4.0</p></article></div>';
+      var body = $("#body");
+      while (root.firstChild) body.appendChild(root.firstChild);
+      top();
+      spy(heads.map(function (h) { return h.id; }));
+    }).catch(function () { if (my === token) fail("Keine Verbindung", "Der Artikel konnte nicht geladen werden. Bitte später noch einmal versuchen."); });
+  }
+
+  /* Anker innerhalb der Seite */
+  view.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-anchor]"); if (!a) return;
+    e.preventDefault();
+    var id = a.getAttribute("data-anchor"), el = id && document.getElementById(id.replace(/^#/, ""));
+    if (!el) { try { el = document.getElementById(decodeURIComponent(id)); } catch (x) {} }
+    if (el) {
+      el.scrollIntoView({ block: "start" });
+      var dm = a.closest("details"); if (dm) dm.open = false;
+    }
+  });
+
+  function spy(ids) {
+    var links = {}; view.querySelectorAll("aside.toc a").forEach(function (a) { links[a.dataset.anchor] = a; });
+    if (!("IntersectionObserver" in window) || !ids.length) return;
+    var current = null;
+    obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          if (current) current.classList.remove("on");
+          current = links[en.target.id]; if (current) current.classList.add("on");
+        }
+      });
+    }, { rootMargin: "-80px 0px -70% 0px" });
+    ids.forEach(function (id) { var el = document.getElementById(id); if (el) obs.observe(el); });
+  }
+
+  /* ---------- Start ---------- */
+  var sl = store("wissen-lang"); if (sl && LANGS.indexOf(sl) > -1) lang = sl;
+  langSel.value = lang;
+  addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
