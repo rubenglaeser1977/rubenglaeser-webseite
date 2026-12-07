@@ -78,6 +78,17 @@ window.WEBAPPS = [
     status: "Live",
     tags: ["Design", "Print", "Werkzeug"],
     jahr: "2026"
+  }; 
+  {
+    id: "laderechner",
+    titel: "Laderechner",
+    kurz: "Was kostet das Laden fürs E-Auto im Jahr? Anbieter und Tarife vergleichen, das beste Abo finden.",
+    beschreibung: "Fahrleistung und Verbrauch eingeben, den Ladeanteil pro Anbieter festlegen (EWE, Aral, SachsenEnergie, EnBW und andere): Der Rechner zeigt die Jahreskosten, wählt den günstigsten Tarif und sagt, ob sich ein Abo lohnt. Die Eingaben bleiben im eigenen Browser.",
+    url: "apps/laderechner/",
+    vorschau: "",
+    status: "Live",
+    tags: ["E-Auto", "Kosten", "Rechner"],
+    jahr: "2026"
   },
   {
     id: "zeichenzaehler",
