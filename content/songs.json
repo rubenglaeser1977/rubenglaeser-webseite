@@ -1,0 +1,35 @@
+{
+  "songs": [
+    {
+      "titel": "Schwestan fia imma",
+      "info": "",
+      "datei": "assets/songs/schwestan-fia-imma.mp3"
+    },
+    {
+      "titel": "Robbenklasse",
+      "info": "",
+      "datei": "assets/songs/robbenklasse.mp3"
+    },
+    {
+      "titel": "Der Zoo macht Krach",
+      "info": "",
+      "datei": "assets/songs/der-zoo-macht-krach.mp3"
+    },
+    {
+      "titel": "Ein Stern geht auf",
+      "info": "",
+      "datei": "assets/songs/ein-stern-geht-auf.mp3"
+    },
+    {
+      "titel": "Eins bis zehn",
+      "info": "",
+      "datei": "assets/songs/eins-bis-zehn.mp3"
+    },
+    {
+      "titel": "Elbflorenz",
+      "info": "",
+      "datei": "assets/songs/elbflorenz.mp3"
+    }
+  ],
+  "playlists": []
+}

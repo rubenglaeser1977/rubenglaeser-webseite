@@ -3,14 +3,17 @@
   "use strict";
   const REPO = "https://api.github.com/repos/rubenglaeser1977/rubenglaeser-webseite";
   const BRANCH = "main";
-  const LIST = "content/almaadele.json";
-  const DIR = "assets/almaadele";
+  const LIST = "content/songs.json";
+  const DIR = "assets/songs";
   const MAX_MB = 40;
   const KEY = "musik-token";
 
   const $ = (id) => document.getElementById(id);
   let token = "";
-  let tracks = [];      // { titel, info, datei, neu?: File }
+  let tracks = [];      // { id, titel, info, datei, neu?: File }
+  let playlists = [];   // { name, songs: [id] }
+  let view = null;      // null = alle Songs, sonst eine Playlist
+  let counter = 0;
   let loaded = [];      // Stand im Repository beim Laden
   let listSha = null;
   let dirty = false;
@@ -56,7 +59,10 @@
 
   async function load() {
     const h = await head();
-    tracks = h.list ? JSON.parse(fromB64(h.list.content)) : [];
+    const data = h.list ? JSON.parse(fromB64(h.list.content)) : {};
+    tracks = (data.songs || []).map((t) => ({ ...t, id: t.datei }));
+    playlists = (data.playlists || []).map((p) => ({ name: p.name, songs: p.songs.slice() }));
+    view = null;
     loaded = tracks.map((t) => t.datei);
     listSha = h.list ? h.list.sha : null;
     dirty = false;
@@ -82,32 +88,82 @@
     i.addEventListener("input", () => { t[key] = i.value; changed(); });
     return i;
   }
+  function chip(text, pressed, onClick) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = text;
+    if (pressed !== null) b.setAttribute("aria-pressed", String(pressed));
+    b.addEventListener("click", onClick);
+    return b;
+  }
+  const toggle = (p, id) => {
+    p.songs = p.songs.includes(id) ? p.songs.filter((x) => x !== id) : [...p.songs, id];
+    changed(); draw();
+  };
+  const shown = () => view ? view.songs.map((id) => tracks.find((t) => t.id === id)).filter(Boolean) : tracks;
   function move(i, d) {
-    [tracks[i], tracks[i + d]] = [tracks[i + d], tracks[i]];
+    const list = view ? view.songs : tracks;
+    [list[i], list[i + d]] = [list[i + d], list[i]];
     changed(); draw();
   }
+  function remove(t) {
+    if (view) return toggle(view, t.id);
+    if (!confirm("„" + t.titel + "“ ganz löschen? Gelöscht wird erst beim Veröffentlichen.")) return;
+    tracks = tracks.filter((x) => x !== t);
+    playlists.forEach((p) => { p.songs = p.songs.filter((id) => id !== t.id); });
+    changed(); draw();
+  }
+  function drawViews() {
+    $("views").replaceChildren(
+      chip("Alle Songs", !view, () => { view = null; draw(); }),
+      ...playlists.map((p) => chip(p.name || "Ohne Namen", view === p, () => { view = p; draw(); })),
+      chip("+ Neue Playlist", null, () => {
+        view = { name: "Playlist " + (playlists.length + 1), songs: [] };
+        playlists.push(view);
+        changed(); draw();
+        $("playlist-name").select();
+      })
+    );
+  }
   function draw() {
-    $("list").replaceChildren(...tracks.map((t, i) => {
+    drawViews();
+    $("playlist-head").hidden = !view;
+    if (view) $("playlist-name").value = view.name;
+    const list = shown();
+    $("list").replaceChildren(...list.map((t, i) => {
       const li = document.createElement("li");
       const row = document.createElement("div");
       row.className = "row";
       const name = document.createElement("span");
       name.className = "file";
-      name.textContent = (i + 1) + ". " + (t.neu ? "Neu: " + t.neu.name : t.datei.split("/").pop());
+      name.textContent = (i + 1) + ". " + (view ? t.titel : t.neu ? "Neu: " + t.neu.name : t.datei.split("/").pop());
       row.append(
         name,
         button("Nach oben", "↑", i === 0, () => move(i, -1)),
-        button("Nach unten", "↓", i === tracks.length - 1, () => move(i, 1)),
-        button("Entfernen", "✕", false, () => {
-          if (!confirm("„" + t.titel + "“ entfernen? Gelöscht wird erst beim Veröffentlichen.")) return;
-          tracks.splice(i, 1); changed(); draw();
-        })
+        button("Nach unten", "↓", i === list.length - 1, () => move(i, 1)),
+        button(view ? "Aus Playlist nehmen" : "Löschen", "✕", false, () => remove(t))
       );
-      li.append(row, field(t, "titel", "Titel"), field(t, "info", "Untertitel (optional)"));
+      li.append(row);
+      if (!view) {
+        li.append(field(t, "titel", "Titel"), field(t, "info", "Untertitel (optional)"));
+        if (playlists.length) {
+          const tags = document.createElement("div");
+          tags.className = "tags-pick";
+          tags.append(...playlists.map((p) => chip(p.name || "Ohne Namen", p.songs.includes(t.id), () => toggle(p, t.id))));
+          li.append(tags);
+        }
+      }
       return li;
     }));
+    const rest = view ? tracks.filter((t) => !view.songs.includes(t.id)) : [];
+    $("adder").replaceChildren(...rest.map((t) => chip("+ " + t.titel, null, () => toggle(view, t.id))));
     $("publish").disabled = busy || !dirty;
   }
+  $("playlist-name").addEventListener("input", () => { view.name = $("playlist-name").value; changed(); drawViews(); });
+  $("playlist-delete").addEventListener("click", () => {
+    if (!confirm("Playlist „" + view.name + "“ löschen? Die Songs bleiben erhalten.")) return;
+    playlists = playlists.filter((p) => p !== view);
+    view = null; changed(); draw();
+  });
 
   /* ---------- Neue Dateien ---------- */
   const slug = (s) => s.toLowerCase()
@@ -120,7 +176,9 @@
     for (const file of [...$("files").files].sort((x, y) => x.name.localeCompare(y.name, "de", { numeric: true }))) {
       if (!/\.mp3$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
       const title = file.name.replace(/\.mp3$/i, "");
-      tracks.push({ titel: title, info: "", datei: "", neu: file });
+      const id = "neu-" + ++counter;
+      tracks.push({ id, titel: title, info: "", datei: "", neu: file });
+      if (view) view.songs.push(id);
       changed();
     }
     $("files").value = "";
@@ -130,7 +188,8 @@
 
   /* ---------- Veröffentlichen: alles in einem Commit ---------- */
   async function publish() {
-    if (tracks.some((t) => !t.titel.trim())) return say("Bitte jedem Stück einen Titel geben.");
+    if (tracks.some((t) => !t.titel.trim())) return say("Bitte jedem Song einen Titel geben.");
+    if (playlists.some((p) => !p.name.trim())) return say("Bitte jeder Playlist einen Namen geben.");
     busy = true; $("publish").disabled = true; $("editor").inert = true;
     try {
       say("Verbinde mit GitHub …");
@@ -142,6 +201,7 @@
       const taken = new Set(h.files);
       const tree = [];
       const result = [];
+      const paths = new Map();
       for (const t of tracks) {
         let datei = t.datei;
         if (t.neu) {
@@ -153,6 +213,7 @@
           const blob = await api("/git/blobs", { content: await fileB64(t.neu), encoding: "base64" });
           tree.push({ path: datei, mode: "100644", type: "blob", sha: blob.sha });
         }
+        paths.set(t.id, datei);
         result.push({ titel: t.titel.trim(), info: (t.info || "").trim(), datei });
       }
       const keep = new Set(result.map((t) => t.datei));
@@ -161,16 +222,17 @@
           tree.push({ path, mode: "100644", type: "blob", sha: null });
         }
       }
-      const json = JSON.stringify(result, null, 2) + "\n";
+      const lists = playlists.map((p) => ({ name: p.name.trim(), songs: p.songs.map((id) => paths.get(id)).filter(Boolean) }));
+      const json = JSON.stringify({ songs: result, playlists: lists }, null, 2) + "\n";
       tree.push({ path: LIST, mode: "100644", type: "blob", content: json });
 
       say("Speichere …");
       const parent = await api("/git/commits/" + h.sha);
       const newTree = await api("/git/trees", { base_tree: parent.tree.sha, tree });
-      const commit = await api("/git/commits", { message: "Alma & Adele aktualisiert", tree: newTree.sha, parents: [h.sha] });
+      const commit = await api("/git/commits", { message: "Songs aktualisiert", tree: newTree.sha, parents: [h.sha] });
       await api("/git/refs/heads/" + BRANCH, { sha: commit.sha }, "PATCH");
       await load();
-      say("Gespeichert. In ein bis zwei Minuten ist die Musikseite aktuell.");
+      say("Gespeichert. In ein bis zwei Minuten ist die Seite aktuell.");
     } catch (e) {
       say(explain(e));
     } finally {

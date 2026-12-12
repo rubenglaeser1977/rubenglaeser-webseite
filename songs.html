@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alma &amp; Adele – Ruben Gläser</title>
+<title>Songs – Ruben Gläser</title>
 <meta name="description" content="Musikstücke zum direkten Anhören.">
-<meta property="og:title" content="Alma &amp; Adele – Ruben Gläser">
+<meta property="og:title" content="Songs – Ruben Gläser">
 <meta property="og:description" content="Musikstücke zum direkten Anhören.">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#312783">
-<link rel="canonical" href="https://rubenglaeser.de/almaadele">
+<link rel="canonical" href="https://rubenglaeser.de/songs">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/gemunu-libre-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/musik.css?v=2">
+<link rel="stylesheet" href="assets/css/musik.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -34,16 +34,17 @@
 <main id="main">
 <section class="page-head container">
   <span class="eyebrow">Anhören</span>
-  <h1>Alma &amp; Adele<em>/</em></h1>
-  <p>Kachel antippen und das Stück läuft. Noch einmal antippen pausiert.</p>
+  <h1>Songs<em>/</em></h1>
+  <p>Kachel antippen und der Song läuft, danach folgt der nächste.</p>
 </section>
 <section class="container" id="player" style="padding-bottom:var(--section)">
+  <div class="filters" id="playlists" role="group" aria-label="Playlist wählen" hidden></div>
   <div class="track-grid" id="track-grid"></div>
   <button class="btn btn-ghost manage" type="button" data-view="admin">Verwalten</button>
 </section>
 <section class="container admin" id="admin" hidden style="padding-bottom:var(--section)">
   <h2>Verwalten</h2>
-  <p class="hint">MP3s hochladen, benennen und sortieren. Online geht alles erst mit „Veröffentlichen“.</p>
+  <p class="hint">MP3s hochladen, benennen, sortieren und in Playlists gruppieren. Online geht alles erst mit „Veröffentlichen“.</p>
   <button class="btn btn-ghost back" type="button" data-view="player">← Zurück zur Musik</button>
   <p class="admin-msg" id="msg" role="status" aria-live="polite" hidden></p>
 
@@ -65,8 +66,14 @@
   </form>
 
   <div id="editor" hidden>
+    <div class="filters" id="views" role="group" aria-label="Ansicht wählen"></div>
+    <div class="playlist-head" id="playlist-head" hidden>
+      <input type="text" id="playlist-name" aria-label="Name der Playlist" maxlength="60">
+      <button class="btn btn-ghost" type="button" id="playlist-delete">Playlist löschen</button>
+    </div>
     <label class="btn btn-ghost upload">+ MP3s auswählen<input id="files" type="file" accept=".mp3,audio/mpeg" multiple class="visually-hidden"></label>
     <ol class="admin-list" id="list"></ol>
+    <div class="filters" id="adder"></div>
     <div class="admin-actions">
       <button class="btn btn-primary" type="button" id="publish" disabled>Veröffentlichen</button>
       <button class="btn btn-ghost" type="button" id="logout">Abmelden</button>
@@ -87,7 +94,7 @@
 </footer>
 <script src="content/site.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/almaadele.js"></script>
-<script src="assets/js/almaadele-verwaltung.js"></script>
+<script src="assets/js/songs.js"></script>
+<script src="assets/js/songs-verwaltung.js"></script>
 </body>
 </html>

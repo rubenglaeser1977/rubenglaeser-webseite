@@ -37,3 +37,7 @@
 .gate[hidden] { display: none; }
 .gate input { width: 100%; padding: .65em .8em; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .manage[hidden] { display: none; }
+.filters[hidden], .playlist-head[hidden] { display: none; }
+.playlist-head { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.tags-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+#adder { margin-top: 0; }
