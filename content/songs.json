@@ -31,5 +31,17 @@
       "datei": "assets/songs/elbflorenz.mp3"
     }
   ],
-  "playlists": []
+  "playlists": [
+    {
+      "name": "Alma et Adele",
+      "songs": [
+        "assets/songs/schwestan-fia-imma.mp3",
+        "assets/songs/der-zoo-macht-krach.mp3",
+        "assets/songs/ein-stern-geht-auf.mp3",
+        "assets/songs/robbenklasse.mp3",
+        "assets/songs/elbflorenz.mp3",
+        "assets/songs/eins-bis-zehn.mp3"
+      ]
+    }
+  ]
 }
