@@ -9,7 +9,9 @@
   const KEY = "musik-token";
 
   const $ = (id) => document.getElementById(id);
+  const K = window.MusikKrypto;
   let token = "";
+  let session = null;   // Schlüssel aus dem Musik-Passwort
   let tracks = [];      // { titel, info, datei, neu?: File }
   let loaded = [];      // Stand im Repository beim Laden
   let listSha = null;
@@ -31,18 +33,14 @@
   }
   const optional = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
   const explain = (e) =>
+    e.plain ? e.message :
     e.status === 401 ? "Der Schlüssel ist ungültig oder abgelaufen." :
     e.status === 403 || e.status === 404 ? "Kein Zugriff. Prüfe, ob der Schlüssel für das Repository „Contents: Read and write“ hat." :
     e.status === 409 || e.status === 422 ? "Im Repository hat sich gerade etwas geändert. Bitte noch einmal veröffentlichen." :
     "Das hat nicht geklappt (" + e.message + "). Bitte noch einmal versuchen.";
 
-  const fromB64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
-  const fileB64 = (file) => new Promise((ok, fail) => {
-    const r = new FileReader();
-    r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1));
-    r.onerror = () => fail(new Error("Datei nicht lesbar"));
-    r.readAsDataURL(file);
-  });
+  const parse = (s) => JSON.parse(new TextDecoder().decode(K.fromB64(s)));
+  const need = (text) => Object.assign(new Error(text), { plain: true });
 
   async function head() {
     const ref = await api("/git/ref/heads/" + BRANCH);
@@ -56,7 +54,27 @@
 
   async function load() {
     const h = await head();
-    tracks = h.list ? JSON.parse(fromB64(h.list.content)) : [];
+    const box = h.list ? parse(h.list.content) : null;
+    const locked = box && box.v === 2;
+    // Beim allerersten Mal wird das Passwort festgelegt
+    $("pass2").hidden = $("pass2-label").hidden = $("pass-hint").hidden = !!locked;
+    let s = session;
+    const typed = $("pass").value;
+    if (locked) {
+      if (!s || s.salt !== box.salt) s = typed ? await K.derive(typed, box.salt) : await K.recall(box.salt);
+      if (!s) throw need("Bitte das Musik-Passwort eingeben.");
+      try { tracks = await K.openList(s, box); } catch (e) { K.forget(); throw need("Das Musik-Passwort stimmt nicht."); }
+    } else {
+      if (!s) {
+        if (typed.length < 12) throw need("Lege ein Musik-Passwort mit mindestens 12 Zeichen fest.");
+        if (typed !== $("pass2").value) throw need("Die beiden Passwörter stimmen nicht überein.");
+        s = await K.derive(typed, K.newSalt());
+      }
+      tracks = [];
+    }
+    session = s;
+    K.remember(s);
+    $("pass").value = $("pass2").value = "";
     loaded = tracks.map((t) => t.datei);
     listSha = h.list ? h.list.sha : null;
     dirty = false;
@@ -110,14 +128,9 @@
   }
 
   /* ---------- Neue Dateien ---------- */
-  const slug = (s) => s.toLowerCase()
-    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
-    .normalize("NFKD").replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "titel";
-
   $("files").addEventListener("change", () => {
     const skipped = [];
-    for (const file of $("files").files) {
+    for (const file of [...$("files").files].sort((x, y) => x.name.localeCompare(y.name, "de", { numeric: true }))) {
       if (!/\.mp3$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
       const title = file.name.replace(/\.mp3$/i, "");
       tracks.push({ titel: title, info: "", datei: "", neu: file });
@@ -139,18 +152,16 @@
         say("Die Liste wurde inzwischen woanders geändert. Bitte die Seite neu laden.");
         return;
       }
-      const taken = new Set(h.files);
       const tree = [];
       const result = [];
+      let n = 0;
       for (const t of tracks) {
         let datei = t.datei;
         if (t.neu) {
-          const base = DIR + "/" + slug(t.neu.name.replace(/\.mp3$/i, ""));
-          datei = base + ".mp3";
-          for (let n = 2; taken.has(datei); n++) datei = base + "-" + n + ".mp3";
-          taken.add(datei);
-          say("Lade hoch: " + t.neu.name + " …");
-          const blob = await api("/git/blobs", { content: await fileB64(t.neu), encoding: "base64" });
+          datei = DIR + "/" + Array.from(K.random(16), (b) => b.toString(16).padStart(2, "0")).join("") + ".bin";
+          say("Verschlüssle und lade hoch (" + ++n + "): " + t.neu.name + " …");
+          const sealed = await K.seal(session.key, new Uint8Array(await t.neu.arrayBuffer()));
+          const blob = await api("/git/blobs", { content: K.toB64(sealed), encoding: "base64" });
           tree.push({ path: datei, mode: "100644", type: "blob", sha: blob.sha });
         }
         result.push({ titel: t.titel.trim(), info: (t.info || "").trim(), datei });
@@ -161,7 +172,7 @@
           tree.push({ path, mode: "100644", type: "blob", sha: null });
         }
       }
-      const json = JSON.stringify(result, null, 2) + "\n";
+      const json = await K.sealList(session, result);
       tree.push({ path: LIST, mode: "100644", type: "blob", content: json });
 
       say("Speichere …");
@@ -186,7 +197,8 @@
   }
   $("login").addEventListener("submit", (ev) => {
     ev.preventDefault();
-    token = $("token").value.trim();
+    token = $("token").value.trim() || token;
+    if (!token) return say("Bitte den GitHub-Zugangsschlüssel eingeben.");
     $("token").value = "";
     store(() => localStorage.setItem(KEY, token));
     login();
@@ -194,6 +206,7 @@
   $("logout").addEventListener("click", () => {
     if (dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) return;
     store(() => localStorage.removeItem(KEY));
+    K.forget();
     dirty = false;
     location.reload();
   });

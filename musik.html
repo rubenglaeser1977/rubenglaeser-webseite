@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Musik – Ruben Gläser</title>
 <meta name="description" content="Musikstücke zum direkten Anhören.">
@@ -15,7 +15,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/gemunu-libre-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/musik.css">
+<link rel="stylesheet" href="assets/css/musik.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -38,8 +38,15 @@
   <p>Kachel antippen und das Stück läuft. Noch einmal antippen pausiert.</p>
 </section>
 <section class="container" id="player" style="padding-bottom:var(--section)">
+  <form class="gate" id="gate" hidden>
+    <label for="gate-pass">Passwort</label>
+    <input id="gate-pass" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary" type="submit">Öffnen</button>
+    <p id="gate-msg" role="status"></p>
+  </form>
   <div class="track-grid" id="track-grid"></div>
   <button class="btn btn-ghost manage" type="button" data-view="admin">Verwalten</button>
+  <button class="btn btn-ghost manage" type="button" id="lock" hidden>Gerät sperren</button>
 </section>
 <section class="container admin" id="admin" hidden style="padding-bottom:var(--section)">
   <h2>Verwalten</h2>
@@ -49,11 +56,16 @@
 
   <form id="login">
     <label for="token">GitHub-Zugangsschlüssel</label>
-    <input id="token" type="password" autocomplete="off" required>
+    <input id="token" type="password" autocomplete="off">
+    <label for="pass">Musik-Passwort</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <label for="pass2" id="pass2-label" hidden>Passwort wiederholen</label>
+    <input id="pass2" type="password" autocomplete="new-password" hidden>
+    <p class="hint" id="pass-hint" hidden>Neues Passwort mit mindestens 12 Zeichen, am besten vier zufällige Wörter. Speichere es gut: Ohne Passwort sind die Stücke nicht mehr lesbar.</p>
     <button class="btn btn-primary" type="submit">Anmelden</button>
     <details>
       <summary>So bekommst du den Schlüssel (einmalig)</summary>
-      <p>Einmal pro Gerät einfügen, danach merkt es sich der Browser. Zum Anhören braucht man ihn nicht.</p>
+      <p>Einmal pro Gerät einfügen, danach merkt es sich der Browser. Zum Anhören braucht man nur das Musik-Passwort.</p>
       <ol>
         <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: neuen „Fine-grained token“ anlegen</a></li>
         <li>Name, z. B. „Musik“, und ein Ablaufdatum wählen</li>
@@ -71,7 +83,7 @@
       <button class="btn btn-primary" type="button" id="publish" disabled>Veröffentlichen</button>
       <button class="btn btn-ghost" type="button" id="logout">Abmelden</button>
     </div>
-    <p class="hint">Alles Hochgeladene ist öffentlich abrufbar. Auch gelöschte Dateien bleiben im Verlauf des GitHub-Repos.</p>
+    <p class="hint">Titel und Stücke werden vor dem Hochladen verschlüsselt. Nur wer das Musik-Passwort kennt, kann sie hören.</p>
   </div>
 </section>
 </main>
@@ -87,7 +99,8 @@
 </footer>
 <script src="content/site.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/musik.js"></script>
-<script src="assets/js/musik-verwaltung.js"></script>
+<script src="assets/js/musik-krypto.js?v=2"></script>
+<script src="assets/js/musik.js?v=2"></script>
+<script src="assets/js/musik-verwaltung.js?v=2"></script>
 </body>
 </html>

@@ -33,3 +33,7 @@
 .hint { margin-top: var(--space-5); font-size: var(--text-xs); color: var(--text-muted); }
 .manage { margin-top: var(--space-10); }
 .back { margin: var(--space-4) 0 var(--space-6); }
+.gate { display: grid; gap: var(--space-3); justify-items: start; max-width: 420px; }
+.gate[hidden] { display: none; }
+.gate input { width: 100%; padding: .65em .8em; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.manage[hidden] { display: none; }
