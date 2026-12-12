@@ -29,6 +29,11 @@
       "titel": "Elbflorenz",
       "info": "",
       "datei": "assets/songs/elbflorenz.mp3"
+    },
+    {
+      "titel": "Snösystrar",
+      "info": "",
+      "datei": "assets/songs/snosystrar.mp3"
     }
   ],
   "playlists": [
@@ -47,6 +52,12 @@
       "name": "Schule",
       "songs": [
         "assets/songs/robbenklasse.mp3"
+      ]
+    },
+    {
+      "name": "Schweden",
+      "songs": [
+        "assets/songs/snosystrar.mp3"
       ]
     }
   ]
