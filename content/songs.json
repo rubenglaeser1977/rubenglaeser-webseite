@@ -31,11 +31,6 @@
       "datei": "assets/songs/elbflorenz.mp3"
     },
     {
-      "titel": "Snösystrar",
-      "info": "",
-      "datei": "assets/songs/snosystrar.mp3"
-    },
-    {
       "titel": "Dresden",
       "info": "Deine Stadtteile",
       "datei": "assets/songs/dresden.mp3"
@@ -67,12 +62,6 @@
         "assets/songs/elbflorenz.mp3",
         "assets/songs/dresden.mp3",
         "assets/songs/europa-bunt-und-frei.mp3"
-      ]
-    },
-    {
-      "name": "Schweden",
-      "songs": [
-        "assets/songs/snosystrar.mp3"
       ]
     }
   ]
