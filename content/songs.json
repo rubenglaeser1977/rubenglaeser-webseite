@@ -34,6 +34,16 @@
       "titel": "Snösystrar",
       "info": "",
       "datei": "assets/songs/snosystrar.mp3"
+    },
+    {
+      "titel": "Dresden",
+      "info": "",
+      "datei": "assets/songs/dresden.mp3"
+    },
+    {
+      "titel": "Europa, bunt und frei",
+      "info": "",
+      "datei": "assets/songs/europa-bunt-und-frei.mp3"
     }
   ],
   "playlists": [
@@ -51,7 +61,10 @@
     {
       "name": "Schule",
       "songs": [
-        "assets/songs/robbenklasse.mp3"
+        "assets/songs/robbenklasse.mp3",
+        "assets/songs/elbflorenz.mp3",
+        "assets/songs/dresden.mp3",
+        "assets/songs/europa-bunt-und-frei.mp3"
       ]
     },
     {
