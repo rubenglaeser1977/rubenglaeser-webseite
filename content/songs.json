@@ -42,6 +42,12 @@
         "assets/songs/elbflorenz.mp3",
         "assets/songs/eins-bis-zehn.mp3"
       ]
+    },
+    {
+      "name": "Schule",
+      "songs": [
+        "assets/songs/robbenklasse.mp3"
+      ]
     }
   ]
 }
