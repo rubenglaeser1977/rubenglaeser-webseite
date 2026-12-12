@@ -131,14 +131,14 @@
   $("files").addEventListener("change", () => {
     const skipped = [];
     for (const file of [...$("files").files].sort((x, y) => x.name.localeCompare(y.name, "de", { numeric: true }))) {
-      if (!/\.mp3$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
-      const title = file.name.replace(/\.mp3$/i, "");
+      if (!/\.(mp3|m4a)$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
+      const title = file.name.replace(/\.(mp3|m4a)$/i, "");
       tracks.push({ titel: title, info: "", datei: "", neu: file });
       changed();
     }
     $("files").value = "";
     draw();
-    if (skipped.length) say("Übersprungen (nur MP3 bis " + MAX_MB + " MB): " + skipped.join(", "));
+    if (skipped.length) say("Übersprungen (nur MP3 oder M4A bis " + MAX_MB + " MB): " + skipped.join(", "));
   });
 
   /* ---------- Veröffentlichen: alles in einem Commit ---------- */

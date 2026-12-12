@@ -44,7 +44,7 @@
 </section>
 <section class="container admin" id="admin" hidden style="padding-bottom:var(--section)">
   <h2>Verwalten</h2>
-  <p class="hint">MP3s hochladen, benennen, sortieren und in Playlists gruppieren. Online geht alles erst mit „Veröffentlichen“.</p>
+  <p class="hint">MP3s und M4As hochladen, benennen, sortieren und in Playlists gruppieren. Online geht alles erst mit „Veröffentlichen“.</p>
   <button class="btn btn-ghost back" type="button" data-view="player">← Zurück zur Musik</button>
   <p class="admin-msg" id="msg" role="status" aria-live="polite" hidden></p>
 
@@ -71,7 +71,7 @@
       <input type="text" id="playlist-name" aria-label="Name der Playlist" maxlength="60">
       <button class="btn btn-ghost" type="button" id="playlist-delete">Playlist löschen</button>
     </div>
-    <label class="btn btn-ghost upload">+ MP3s auswählen<input id="files" type="file" accept=".mp3,audio/mpeg" multiple class="visually-hidden"></label>
+    <label class="btn btn-ghost upload">+ MP3/M4A auswählen<input id="files" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a" multiple class="visually-hidden"></label>
     <ol class="admin-list" id="list"></ol>
     <div class="filters" id="adder"></div>
     <div class="admin-actions">
@@ -94,7 +94,7 @@
 </footer>
 <script src="content/site.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/songs.js"></script>
-<script src="assets/js/songs-verwaltung.js"></script>
+<script src="assets/js/songs.js?v=4"></script>
+<script src="assets/js/songs-verwaltung.js?v=4"></script>
 </body>
 </html>

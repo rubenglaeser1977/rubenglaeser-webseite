@@ -174,8 +174,8 @@
   $("files").addEventListener("change", () => {
     const skipped = [];
     for (const file of [...$("files").files].sort((x, y) => x.name.localeCompare(y.name, "de", { numeric: true }))) {
-      if (!/\.mp3$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
-      const title = file.name.replace(/\.mp3$/i, "");
+      if (!/\.(mp3|m4a)$/i.test(file.name) || file.size > MAX_MB * 1048576) { skipped.push(file.name); continue; }
+      const title = file.name.replace(/\.(mp3|m4a)$/i, "");
       const id = "neu-" + ++counter;
       tracks.push({ id, titel: title, info: "", datei: "", neu: file });
       if (view) view.songs.push(id);
@@ -183,7 +183,7 @@
     }
     $("files").value = "";
     draw();
-    if (skipped.length) say("Übersprungen (nur MP3 bis " + MAX_MB + " MB): " + skipped.join(", "));
+    if (skipped.length) say("Übersprungen (nur MP3 oder M4A bis " + MAX_MB + " MB): " + skipped.join(", "));
   });
 
   /* ---------- Veröffentlichen: alles in einem Commit ---------- */
@@ -205,9 +205,10 @@
       for (const t of tracks) {
         let datei = t.datei;
         if (t.neu) {
-          const base = DIR + "/" + slug(t.neu.name.replace(/\.mp3$/i, ""));
-          datei = base + ".mp3";
-          for (let n = 2; taken.has(datei); n++) datei = base + "-" + n + ".mp3";
+          const base = DIR + "/" + slug(t.neu.name.replace(/\.(mp3|m4a)$/i, ""));
+          const ext = t.neu.name.slice(-4).toLowerCase();
+          datei = base + ext;
+          for (let n = 2; taken.has(datei); n++) datei = base + "-" + n + ext;
           taken.add(datei);
           say("Lade hoch: " + t.neu.name + " …");
           const blob = await api("/git/blobs", { content: await fileB64(t.neu), encoding: "base64" });

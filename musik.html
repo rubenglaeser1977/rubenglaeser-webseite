@@ -50,7 +50,7 @@
 </section>
 <section class="container admin" id="admin" hidden style="padding-bottom:var(--section)">
   <h2>Verwalten</h2>
-  <p class="hint">MP3s hochladen, benennen und sortieren. Online geht alles erst mit „Veröffentlichen“.</p>
+  <p class="hint">MP3s und M4As hochladen, benennen und sortieren. Online geht alles erst mit „Veröffentlichen“.</p>
   <button class="btn btn-ghost back" type="button" data-view="player">← Zurück zur Musik</button>
   <p class="admin-msg" id="msg" role="status" aria-live="polite" hidden></p>
 
@@ -77,7 +77,7 @@
   </form>
 
   <div id="editor" hidden>
-    <label class="btn btn-ghost upload">+ MP3s auswählen<input id="files" type="file" accept=".mp3,audio/mpeg" multiple class="visually-hidden"></label>
+    <label class="btn btn-ghost upload">+ MP3/M4A auswählen<input id="files" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a" multiple class="visually-hidden"></label>
     <ol class="admin-list" id="list"></ol>
     <div class="admin-actions">
       <button class="btn btn-primary" type="button" id="publish" disabled>Veröffentlichen</button>
@@ -99,8 +99,8 @@
 </footer>
 <script src="content/site.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/musik-krypto.js?v=2"></script>
-<script src="assets/js/musik.js?v=2"></script>
-<script src="assets/js/musik-verwaltung.js?v=2"></script>
+<script src="assets/js/musik-krypto.js?v=4"></script>
+<script src="assets/js/musik.js?v=4"></script>
+<script src="assets/js/musik-verwaltung.js?v=4"></script>
 </body>
 </html>

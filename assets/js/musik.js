@@ -72,7 +72,9 @@
         const res = await fetch(c.t.datei);
         if (!res.ok) throw new Error(res.status);
         const bytes = await K.open(session.key, new Uint8Array(await res.arrayBuffer()));
-        url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+        // M4A-Dateien tragen ab Byte 4 die Kennung "ftyp", alles andere ist MP3
+        const type = String.fromCharCode(...bytes.subarray(4, 8)) === "ftyp" ? "audio/mp4" : "audio/mpeg";
+        url = URL.createObjectURL(new Blob([bytes], { type }));
         urls.set(c.t.datei, url);
       } catch (e) {
         if (wanted === c) c.info.textContent = "Noch nicht verfügbar. Bitte gleich noch einmal antippen.";
