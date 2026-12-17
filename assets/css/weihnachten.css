@@ -56,3 +56,10 @@ body {
 .btn-ghost { border-color: var(--border); }
 .gate { margin-inline: auto; padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
 .gate input { background: var(--bg); }
+
+/* Logo ausblenden (Kopf und Fuß) */
+.site-header .logo, .site-footer .logo { display: none; }
+.header-inner { justify-content: flex-end; }
+.footer-inner { justify-content: center; text-align: center; }
+/* Menü ausblenden (nur der Design-Schalter bleibt) */
+.nav-list, .menu-toggle { display: none !important; }
