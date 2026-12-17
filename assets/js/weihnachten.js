@@ -1,4 +1,4 @@
-/* Weihnachtslieder: Liste und Texte sind verschlüsselt (Passwort), Texte werden hier eingegeben und über GitHub gespeichert */
+/* Weihnachtslieder: Titel und Texte sind verschlüsselt (Passwort), Verwaltung speichert über GitHub */
 (function () {
   "use strict";
   const K = window.MusikKrypto;
@@ -8,7 +8,7 @@
   const TOKEN = "weihnachten-token", KEY = "weihnachten-schluessel";
   const $ = (id) => document.getElementById(id);
   const gate = $("gate"), login = $("login"), toolbar = $("toolbar"), msgBox = $("msg");
-  const editBtn = $("edit-btn"), publishBtn = $("publish"), doneBtn = $("done");
+  const editBtn = $("edit-btn"), addBtn = $("add"), publishBtn = $("publish"), doneBtn = $("done");
   let box = null, session = null, songs = [], editing = false, dirty = false;
 
   const el = (tag, cls, text) => {
@@ -20,6 +20,8 @@
   const say = (text) => { msgBox.hidden = !text; msgBox.textContent = text || ""; };
   const getToken = () => { try { return localStorage.getItem(TOKEN); } catch (e) { return null; } };
   const setDirty = (v) => { dirty = v; publishBtn.disabled = !v; };
+  const clean = (t) => t.replace(/^[^\p{L}\p{N}]+/u, "");
+  const sorted = (a) => a.slice().sort((x, y) => clean(x.t).localeCompare(clean(y.t), "de", { sensitivity: "base" }) || x.t.localeCompare(y.t, "de"));
 
   async function recall(salt) {
     try {
@@ -32,69 +34,56 @@
   const remember = (s) => { try { localStorage.setItem(KEY, JSON.stringify({ salt: s.salt, raw: s.raw })); } catch (e) {} };
   const forget = () => { try { localStorage.removeItem(KEY); localStorage.removeItem(TOKEN); } catch (e) {} };
 
-  const wiki = (q) => "https://de.wikisource.org/w/index.php?search=" + encodeURIComponent(q);
-  const web = (q) => "https://www.google.com/search?q=" + encodeURIComponent(q + " Liedtext");
-
-  function render() {
+  function render(focusNew) {
     list.replaceChildren();
+    if (!editing) {
+      sorted(songs).forEach((s) => {
+        const d = el("details", "lied");
+        d.append(el("summary", "", s.t), el("div", "lied-text-body", s.text || ""));
+        const li = el("li"); li.append(d); list.append(li);
+      });
+      return;
+    }
     songs.forEach((s, i) => {
-      const li = el("li", "lied");
-      const head = el("div", "lied-head");
-      head.append(el("span", "lied-nr", String(i + 1)));
-      const t = el("div", "lied-titel");
-      t.append(el("strong", "", s.t), el("span", "lied-meta", (s.eg ? "EG " + s.eg : "nicht im EG") + " · PDF-Seite " + s.p.join(", ")));
-      head.append(t);
-      li.append(head);
-      if (editing) {
-        const ta = el("textarea", "lied-text");
-        ta.rows = 8;
-        ta.value = s.text || "";
-        ta.setAttribute("aria-label", "Text von " + s.t);
-        ta.placeholder = "Text hier einfügen oder eintippen";
-        ta.addEventListener("input", () => { s.text = ta.value; setDirty(true); });
-        li.append(ta);
-      } else if (s.text && s.text.trim()) {
-        const d = el("details");
-        d.append(el("summary", "", "Text anzeigen"), el("div", "lied-text-body", s.text));
-        li.append(d);
-      } else if (s.geschuetzt) {
-        li.append(el("p", "lied-links", "Text noch urheberrechtlich geschützt, bitte im Gesangbuch nachlesen."));
-      } else {
-        const p = el("p", "lied-links", "Text suchen: ");
-        [["Wikisource", wiki(s.q)], ["Im Web", web(s.q)]].forEach(([name, href]) => {
-          const a = el("a", "", name);
-          a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
-          p.append(a);
-        });
-        li.append(p);
-      }
-      list.append(li);
+      const li = el("li");
+      const f = el("div", "lied-edit");
+      const title = el("input"); title.type = "text"; title.value = s.t; title.placeholder = "Titel";
+      title.setAttribute("aria-label", "Titel");
+      title.addEventListener("input", () => { s.t = title.value; setDirty(true); });
+      const ta = el("textarea"); ta.rows = 10; ta.value = s.text || ""; ta.placeholder = "Text";
+      ta.setAttribute("aria-label", "Text");
+      ta.addEventListener("input", () => { s.text = ta.value; setDirty(true); });
+      const del = el("button", "btn btn-ghost", "Löschen"); del.type = "button";
+      del.addEventListener("click", () => {
+        if (!confirm("„" + (s.t || "Neues Lied") + "“ löschen?")) return;
+        songs.splice(i, 1); setDirty(true); render();
+      });
+      f.append(title, ta, del); li.append(f); list.append(li);
+      if (focusNew && i === 0) setTimeout(() => title.focus(), 0);
     });
   }
 
   function mode(on) {
     editing = on;
-    editBtn.hidden = on;
-    publishBtn.hidden = !on;
-    doneBtn.hidden = !on;
-    if (on) say("");
+    editBtn.hidden = on; addBtn.hidden = !on; publishBtn.hidden = !on; doneBtn.hidden = !on;
+    say("");
+    if (on) songs = sorted(songs);
     render();
   }
 
   async function show(s) {
     songs = await K.openList(s, box); // schlägt bei falschem Passwort fehl
     session = s;
-    gate.hidden = true;
-    list.hidden = false;
-    toolbar.hidden = false;
-    $("lieder-hint").hidden = false;
-    $("lock").hidden = false;
+    gate.hidden = true; list.hidden = false; toolbar.hidden = false; $("lock").hidden = false;
     render();
   }
 
   async function publish() {
     const token = getToken();
     if (!token) { login.hidden = false; return; }
+    const keep = songs.filter((s) => s.t.trim());
+    if (keep.length !== songs.length && !confirm("Lieder ohne Titel werden nicht gespeichert. Fortfahren?")) return;
+    songs = keep.map((s) => ({ t: s.t.trim(), text: s.text || "" }));
     publishBtn.disabled = true;
     say("Speichere …");
     const h = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
@@ -103,14 +92,15 @@
       const g = await fetch(url + "?ref=" + BRANCH, { headers: h, cache: "no-store" });
       if (!g.ok) throw new Error(g.status);
       const sha = (await g.json()).sha;
-      const body = await K.sealList(session, songs);
+      const body = await K.sealList(session, sorted(songs));
       const p = await fetch(url, {
         method: "PUT",
         headers: Object.assign({ "Content-Type": "application/json" }, h),
-        body: JSON.stringify({ message: "Weihnachtslieder: Texte aktualisiert", content: K.toB64(new TextEncoder().encode(body)), sha, branch: BRANCH })
+        body: JSON.stringify({ message: "Weihnachtslieder aktualisiert", content: K.toB64(new TextEncoder().encode(body)), sha, branch: BRANCH })
       });
       if (!p.ok) throw new Error(p.status);
       setDirty(false);
+      render();
       say("Gespeichert. Auf anderen Geräten ist es nach etwa einer Minute zu sehen.");
     } catch (e) {
       publishBtn.disabled = false;
@@ -131,6 +121,7 @@
     } catch (e) { m.textContent = "Das Passwort stimmt nicht."; }
   });
   editBtn.addEventListener("click", () => { if (getToken()) mode(true); else login.hidden = false; });
+  addBtn.addEventListener("click", () => { songs.unshift({ t: "", text: "" }); setDirty(true); render(true); });
   login.addEventListener("submit", (ev) => {
     ev.preventDefault();
     const v = $("token").value.trim();
@@ -144,6 +135,7 @@
   doneBtn.addEventListener("click", () => {
     if (dirty && !confirm("Es gibt Änderungen, die noch nicht veröffentlicht sind. Trotzdem beenden?")) return;
     setDirty(false);
+    songs = songs.filter((s) => s.t.trim());
     mode(false);
   });
   $("lock").addEventListener("click", () => { forget(); location.reload(); });
@@ -158,5 +150,5 @@
       if (s) { try { return await show(s); } catch (e) { forget(); } }
       gate.hidden = false;
     })
-    .catch(() => { list.hidden = false; list.replaceChildren(el("li", "lied", "Die Liederliste konnte nicht geladen werden.")); });
+    .catch(() => say("Die Seite konnte nicht geladen werden."));
 })();

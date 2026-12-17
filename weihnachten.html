@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weihnachtslieder – Ruben Gläser</title>
-<meta name="description" content="Privates Liederbuch zum Singen.">
+<meta name="description" content="Weihnachtslieder">
 <meta property="og:title" content="Weihnachtslieder – Ruben Gläser">
-<meta property="og:description" content="Privates Liederbuch zum Singen.">
+<meta property="og:description" content="Weihnachtslieder">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#312783">
@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/gemunu-libre-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/musik.css?v=2">
-<link rel="stylesheet" href="assets/css/weihnachten.css?v=1">
+<link rel="stylesheet" href="assets/css/weihnachten.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#main">Zum Inhalt springen</a>
@@ -34,9 +34,7 @@
 </header>
 <main id="main">
 <section class="page-head container">
-  <span class="eyebrow">Singen</span>
   <h1>Weihnachtslieder<em>/</em></h1>
-  <p>Unser privates Liederbuch: die Lieder in der Reihenfolge des Buchs, mit Liednummer im Evangelischen Gesangbuch (Sachsen) und der Seite im bereinigten PDF.</p>
 </section>
 <section class="container" id="player" style="padding-bottom:var(--section)">
   <form class="gate" id="gate" hidden>
@@ -46,13 +44,13 @@
     <p id="gate-msg" role="status"></p>
   </form>
   <ol class="lieder" id="lieder" hidden></ol>
-  <p class="hint" id="lieder-hint" hidden>EG = Evangelisches Gesangbuch der Landeskirche Sachsens (Nr. 1–535). Ohne EG-Angabe steht das Lied dort nicht. Die Textlinks führen zu freien Quellen im Netz; bitte jeweils prüfen, welche Strophen ihr singt.</p>
+  <p class="admin-msg" id="msg" role="status" aria-live="polite" hidden></p>
   <div class="toolbar" id="toolbar" hidden>
-    <button class="btn btn-ghost" type="button" id="edit-btn">Texte eingeben</button>
+    <button class="btn btn-ghost" type="button" id="edit-btn">Verwalten</button>
+    <button class="btn btn-ghost" type="button" id="add" hidden>+ Lied hinzufügen</button>
     <button class="btn btn-primary" type="button" id="publish" hidden disabled>Veröffentlichen</button>
     <button class="btn btn-ghost" type="button" id="done" hidden>Fertig</button>
   </div>
-  <p class="admin-msg" id="msg" role="status" aria-live="polite" hidden></p>
   <form class="gate" id="login" hidden>
     <label for="token">GitHub-Zugangsschlüssel</label>
     <input id="token" type="password" autocomplete="off" required>
@@ -84,6 +82,6 @@
 <script src="content/site.js"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/musik-krypto.js?v=4"></script>
-<script src="assets/js/weihnachten.js?v=1"></script>
+<script src="assets/js/weihnachten.js?v=2"></script>
 </body>
 </html>
