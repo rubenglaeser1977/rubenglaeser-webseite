@@ -1,0 +1,20 @@
+/* Weihnachtslieder */
+.lieder { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.lieder[hidden], .toolbar[hidden], #login[hidden], .admin-msg[hidden] { display: none; }
+.lied { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); }
+.lied-head { display: flex; gap: var(--space-4); align-items: center; }
+.lied-nr { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-indigo); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lied-titel strong { display: block; line-height: 1.25; }
+.lied-meta { display: block; margin-top: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
+.lied-links { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--text-muted); }
+.lied-links a { margin-right: var(--space-4); }
+.lied details { margin-top: var(--space-3); }
+.lied summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.lied-text-body { margin-top: var(--space-3); white-space: pre-wrap; line-height: 1.7; font-size: var(--text-base); }
+.lied-text { width: 100%; margin-top: var(--space-3); padding: .65em .8em; font: inherit; line-height: 1.5; color: var(--text); background: var(--bg, var(--surface)); border: 1px solid var(--border); border-radius: var(--radius-md); resize: vertical; }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-6) 0; }
+.toolbar [hidden] { display: none; }
+.toolbar .btn:disabled { opacity: .45; cursor: default; }
+#login { margin-top: var(--space-6); }
+#login details { color: var(--text-muted); font-size: var(--text-sm); }
+.admin-msg { padding: var(--space-4); margin: var(--space-5) 0; border-left: 3px solid var(--brand-magenta); background: var(--surface); }
