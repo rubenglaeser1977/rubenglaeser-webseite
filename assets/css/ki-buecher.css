@@ -1,0 +1,12 @@
+/* KI-Bücher (/ki-buecher) */
+.buch { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(var(--space-8), 5vw, var(--space-16)); align-items: start; }
+.buch + .buch { margin-top: var(--space-16); }
+.buch-titelbild img { width: 100%; border-radius: var(--radius-sm); box-shadow: var(--shadow); }
+.buch h2 { font-size: var(--text-xl); line-height: 1.05; max-width: 20ch; }
+.buch-info { margin-top: var(--space-3); color: var(--text-muted); font-size: var(--text-sm); }
+.buch-text { margin-block: var(--space-5) var(--space-6); max-width: 58ch; }
+.buch-dateien { list-style: none; margin: var(--space-6) 0 0; padding: 0; max-width: 26rem; }
+.buch-dateien a { display: block; padding: var(--space-3) 0; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text-muted); }
+.buch-dateien b { display: inline-block; min-width: 4em; color: var(--heading); }
+.buch-dateien a:hover, .buch-dateien a:hover b { color: var(--accent); }
+@media (max-width: 640px) { .buch { grid-template-columns: 1fr; } .buch-titelbild { max-width: 220px; } }
