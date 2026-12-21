@@ -1,0 +1,40 @@
+/* Lese-Ansicht für die KI-Bücher */
+@font-face { font-family: "EB Garamond"; src: url("../assets/fonts/eb-garamond-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../assets/fonts/eb-garamond-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("../assets/fonts/eb-garamond-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root { --grund: #fdfcf8; --text: #211f1c; --leise: #6b655b; --linie: #dfd9cc; --gold: #86600f; --groesse: 1.3rem; color-scheme: light; }
+:root[data-farbe="dunkel"] { --grund: #0d1330; --text: #e6e3da; --leise: #a5a7bb; --linie: #2b335c; --gold: #f0c36a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { overflow-anchor: none; -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body { margin: 0; background: var(--grund); color: var(--text); font-family: "EB Garamond", Georgia, serif; font-size: var(--groesse); line-height: 1.55; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.leiste { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 1.1rem; min-height: 3.5rem; padding: .3rem max(1rem, env(safe-area-inset-right)) .3rem max(1rem, env(safe-area-inset-left)); background: var(--grund); border-bottom: 1px solid var(--linie); font-size: 1.1rem; }
+.leiste > a { padding: .5rem 0; text-decoration: none; white-space: nowrap; }
+.knoepfe { display: flex; gap: .4rem; margin-left: auto; }
+.knoepfe button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 .6rem; border: 1px solid var(--linie); border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.knoepfe button:disabled { opacity: .4; cursor: default; }
+.fortschritt { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left; }
+main { max-width: 34em; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+.titel { text-align: center; }
+.titel img { display: block; width: min(100%, 21rem); height: auto; margin: 0 auto 2.5rem; border-radius: 4px; }
+h1, h2 { font-weight: 400; line-height: 1.2; text-align: center; text-wrap: balance; }
+h1 { margin: 0 0 .8rem; font-size: 1.75em; }
+.titel p { margin: 0; color: var(--leise); font-style: italic; }
+.weiterlesen { display: inline-block; margin-top: 1.8rem; padding: .6rem 1.5rem; border: 1px solid var(--gold); border-radius: 6px; text-decoration: none; }
+.inhalt { margin-top: 4rem; }
+.inhalt h2 { margin: 0 0 1rem; font-size: 1.35em; }
+.inhalt ol { max-width: 22em; margin: 0 auto; padding-left: 2em; }
+.inhalt li::marker { color: var(--gold); }
+.inhalt a { display: block; padding: .3rem 0; text-decoration: none; }
+.inhalt a:hover, .leiste > a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+.kapitel { padding-top: 5rem; }
+.kapitel h2 { margin: 0 0 2.2rem; font-size: 1.6em; }
+.kapitel h2 small { display: block; margin-bottom: .3rem; color: var(--gold); font-size: .7em; }
+.kapitel p { margin: 0; text-indent: 1.4em; hyphens: auto; -webkit-hyphens: auto; }
+.kapitel h2 + p, .kapitel .telegramm + p { text-indent: 0; }
+.kapitel .telegramm { margin: 1.4em 1.2em; text-indent: 0; font-size: .88em; letter-spacing: .03em; hyphens: none; -webkit-hyphens: none; }
+.kapitel .ende { margin-top: 2em; text-align: center; text-indent: 0; font-style: italic; }
+.weiter { display: block; margin-top: 3rem; padding: .8rem 0; text-align: center; color: var(--leise); }
+@media (max-width: 480px) { :root { --groesse: 1.22rem; } .leiste { gap: .9rem; font-size: 1rem; } .knoepfe button { padding: 0 .45rem; } }
+@media print { .leiste, .weiter, .weiterlesen { display: none; } }
