@@ -55,6 +55,7 @@ apps/                  Eigene Web-Apps, je ein Ordner mit index.html (Teil 3)
   shared.css           Gemeinsames Design der Apps
 laderechner/           Weiterleitung auf apps/laderechner/ (Kurzadresse)
 wikipedia/             Test-Seite, nur per Link erreichbar
+links.html             Übersicht der Seiten ohne Menüeintrag, mit PIN (Liste verschlüsselt in content/links.json)
 50/, posaunenchor/, kirchennachrichten/   eigene Apps / Seiten
 assets/                Bilder (img/), Schriften (fonts/), Videos (video/)
 CNAME                  Eigene Domain für GitHub Pages – nicht löschen!
